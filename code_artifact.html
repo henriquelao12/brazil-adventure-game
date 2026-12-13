@@ -1,0 +1,2495 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>巴西大冒險：尋找失落的寶藏</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Font Awesome 圖示庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 載入 Google Fonts 繁體中文字體 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==================== 巴西國旗三原色主題變數 ==================== */
+        :root {
+            --brazil-green: #009B3A;
+            --brazil-green-dark: #006B27;
+            --brazil-yellow: #FEDD00;
+            --brazil-yellow-deep: #F59E0B;
+            --brazil-blue: #002776;
+            --brazil-blue-light: #0A3891;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            /* 巴西國旗綠 -> 藍漸層底色，搭配菱形幾何底紋 */
+            background: linear-gradient(145deg, #005C22 0%, #009B3A 42%, #002776 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 巴西國旗菱形與南十字星點陣底紋 */
+        .bg-brazil-diamond {
+            background-image: 
+                linear-gradient(30deg, rgba(254, 221, 0, 0.06) 12%, transparent 12.5%, transparent 87%, rgba(254, 221, 0, 0.06) 87.5%, rgba(254, 221, 0, 0.06)),
+                linear-gradient(150deg, rgba(254, 221, 0, 0.06) 12%, transparent 12.5%, transparent 87%, rgba(254, 221, 0, 0.06) 87.5%, rgba(254, 221, 0, 0.06)),
+                radial-gradient(rgba(255, 255, 255, 0.12) 1.5px, transparent 1.5px);
+            background-size: 64px 110px, 64px 110px, 32px 32px;
+        }
+
+        /* 高質感玻璃擬態主卡片（帶巴西黃邊框光澤） */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(14px);
+            border: 3px solid rgba(254, 221, 0, 0.85);
+            box-shadow: 0 22px 50px rgba(0, 20, 60, 0.38);
+        }
+
+        /* 巴西國旗三色漸層條 */
+        .brazil-ribbon {
+            background: linear-gradient(90deg, #009B3A 0%, #009B3A 33%, #FEDD00 33%, #FEDD00 66%, #002776 66%, #002776 100%);
+        }
+
+        /* 浮動與光澤動畫 */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-7px) rotate(1.5deg); }
+        }
+        .animate-float {
+            animation: float 3.2s ease-in-out infinite;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-float-slow {
+            animation: floatSlow 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse-gold {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(254, 221, 0, 0.75); }
+            50% { box-shadow: 0 0 0 14px rgba(254, 221, 0, 0); }
+        }
+        .animate-pulse-gold {
+            animation: pulse-gold 2s infinite;
+        }
+
+        /* 答錯扣血震動動畫 */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.45s ease-in-out;
+        }
+
+        /* 飄浮加分特效 */
+        @keyframes floatUpScore {
+            0% { opacity: 1; transform: translateY(0) scale(0.9); }
+            100% { opacity: 0; transform: translateY(-48px) scale(1.25); }
+        }
+        .score-popup {
+            position: fixed;
+            pointer-events: none;
+            z-index: 999;
+            animation: floatUpScore 1s ease-out forwards;
+        }
+
+        /* 3D 立體巴西黃按鈕 */
+        .btn-brazil-yellow {
+            background: linear-gradient(180deg, #FFE838 0%, #FEDD00 60%, #EAB308 100%);
+            color: #002776;
+            transition: all 0.15s ease;
+            box-shadow: 0 5px 0 #92400E;
+        }
+        .btn-brazil-yellow:hover {
+            filter: brightness(1.04);
+        }
+        .btn-brazil-yellow:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #92400E;
+        }
+
+        /* 3D 立體巴西綠按鈕 */
+        .btn-brazil-green {
+            background: linear-gradient(180deg, #00B845 0%, #009B3A 100%);
+            color: #FFFFFF;
+            transition: all 0.15s ease;
+            box-shadow: 0 5px 0 #00521E;
+        }
+        .btn-brazil-green:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #00521E;
+        }
+
+        /* 3D 立體巴西藍按鈕 */
+        .btn-brazil-blue {
+            background: linear-gradient(180deg, #0E44B3 0%, #002776 100%);
+            color: #FEDD00;
+            transition: all 0.15s ease;
+            box-shadow: 0 5px 0 #001440;
+        }
+        .btn-brazil-blue:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #001440;
+        }
+
+        .btn-option {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-option:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 39, 118, 0.14);
+        }
+
+        /* 淡入動畫 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.97) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+
+        /* 地圖標記點脈衝 */
+        @keyframes pingSlow {
+            0% { transform: scale(1); opacity: 0.9; }
+            75%, 100% { transform: scale(1.9); opacity: 0; }
+        }
+        .map-pin-ring {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: pingSlow 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+
+        /* 拼圖碎片發光 */
+        .puzzle-piece-active {
+            filter: drop-shadow(0 4px 10px rgba(254, 221, 0, 0.65));
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.05); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #009B3A; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-brazil-diamond text-slate-800 flex flex-col justify-between">
+
+    <!-- ==================== 頂部導覽狀態列（巴西藍底＋國旗三色飾帶） ==================== -->
+    <header class="w-full bg-[#002776]/95 backdrop-blur-md text-white shadow-xl sticky top-0 z-30">
+        <!-- 巴西國旗三色頂部裝飾線 -->
+        <div class="w-full h-1.5 brazil-ribbon"></div>
+        <div class="max-w-5xl mx-auto py-2.5 px-3 sm:px-6 flex flex-wrap items-center justify-between gap-2">
+            <!-- 標題與回到地圖（內嵌巴西國旗菱形天球微章） -->
+            <div class="flex items-center space-x-2.5 cursor-pointer group" onclick="goHomeConfirm()">
+                <div class="w-10 h-10 rounded-xl bg-[#009B3A] border-2 border-[#FEDD00] flex items-center justify-center shadow-md group-hover:scale-105 transition">
+                    <svg viewBox="0 0 40 30" class="w-7 h-5">
+                        <rect width="40" height="30" rx="3" fill="#009B3A"/>
+                        <polygon points="20,3 37,15 20,27 3,15" fill="#FEDD00"/>
+                        <circle cx="20" cy="15" r="6.5" fill="#002776"/>
+                        <path d="M14,14 Q20,12.5 26,16.5" fill="none" stroke="#FFFFFF" stroke-width="1.3"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-black text-sm sm:text-lg tracking-wide text-[#FEDD00] leading-tight">巴西大冒險</h1>
+                    <p class="text-[10px] sm:text-xs text-sky-200 hidden sm:block">尋找失落的寶藏・初三地理專題</p>
+                </div>
+            </div>
+
+            <!-- 狀態指標組：生命值、分數、拼圖進度、功能按鈕 -->
+            <div class="flex items-center space-x-1.5 sm:space-x-2.5">
+                <!-- 1. 三顆生命值顯示 -->
+                <div id="hud-hearts-box" class="bg-rose-950/85 border border-rose-400/60 px-2.5 sm:px-3 py-1.5 rounded-full flex items-center space-x-1 shadow-inner" title="剩餘生命值（答錯扣1顆）">
+                    <span id="hud-hearts" class="flex items-center space-x-1 text-rose-500 text-xs sm:text-sm">
+                        <i class="fa-solid fa-heart"></i>
+                        <i class="fa-solid fa-heart"></i>
+                        <i class="fa-solid fa-heart"></i>
+                    </span>
+                </div>
+
+                <!-- 2. 分數顯示（每題100分） -->
+                <div id="hud-score-box" class="bg-[#006B27] border border-[#FEDD00] px-2.5 sm:px-3.5 py-1.5 rounded-full flex items-center space-x-1.5 text-xs sm:text-sm font-black text-[#FEDD00] shadow-inner">
+                    <i class="fa-solid fa-coins text-[#FEDD00]"></i>
+                    <span id="header-score">0</span>
+                </div>
+
+                <!-- 3. 拼圖進度按鈕 -->
+                <button onclick="openPuzzleModal()" class="bg-[#FEDD00]/20 hover:bg-[#FEDD00]/30 border border-[#FEDD00]/70 text-[#FEDD00] px-2.5 sm:px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold flex items-center space-x-1.5 transition cursor-pointer" title="查看寶藏拼圖進度">
+                    <i class="fa-solid fa-puzzle-piece"></i>
+                    <span id="hud-puzzle-count">0/5</span>
+                </button>
+
+                <!-- 4. 地理知識庫與資料來源按鈕 -->
+                <button onclick="openKnowledgeModal()" class="bg-[#009B3A] hover:bg-[#00B845] border border-emerald-300/60 text-white px-2.5 sm:px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold flex items-center space-x-1 shadow transition cursor-pointer" title="開啟25題地理知識庫與參考網址">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span class="hidden md:inline">知識庫與來源</span>
+                </button>
+
+                <!-- 5. 重新開始按鈕 -->
+                <button onclick="resetGameConfirm()" class="bg-sky-900 hover:bg-rose-600 text-white w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition border border-sky-400/50 cursor-pointer" title="重新開始遊戲">
+                    <i class="fa-solid fa-rotate-right text-xs sm:text-sm"></i>
+                </button>
+
+                <!-- 6. 音效開關 -->
+                <button id="sound-toggle-btn" onclick="toggleSound()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-sky-900 hover:bg-sky-800 flex items-center justify-center text-[#FEDD00] transition border border-sky-400/50 cursor-pointer" title="開啟/關閉音效">
+                    <i id="sound-icon" class="fa-solid fa-volume-high text-xs sm:text-sm"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 主遊戲內容區 ==================== -->
+    <main class="flex-grow flex items-center justify-center p-3 sm:p-6">
+        <div class="w-full max-w-4xl">
+
+            <!-- ==================== 畫面 1：開始畫面（巴西國旗與全元素主視覺舞台） ==================== -->
+            <section id="screen-start" class="glass-panel rounded-3xl overflow-hidden fade-in">
+                <!-- 頂部全景巴西風情主視覺橫幅 SVG -->
+                <div class="w-full bg-gradient-to-r from-[#006B27] via-[#009B3A] to-[#002776] p-4 sm:p-6 relative overflow-hidden border-b-4 border-[#FEDD00]">
+                    <svg viewBox="0 0 720 180" class="w-full h-36 sm:h-48 mx-auto drop-shadow-lg">
+                        <defs>
+                            <radialGradient id="heroGoldGlow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#FEDD00" stop-opacity="0.55"/>
+                                <stop offset="100%" stop-color="#FEDD00" stop-opacity="0"/>
+                            </radialGradient>
+                        </defs>
+                        <!-- 背景巴西國旗菱形幾何光暈 -->
+                        <polygon points="360,8 650,90 360,172 70,90" fill="#FEDD00" opacity="0.16" stroke="#FEDD00" stroke-width="2" stroke-dasharray="6,4"/>
+                        <circle cx="360" cy="90" r="78" fill="url(#heroGoldGlow)"/>
+
+                        <!-- 左側元素 1：亞馬遜雨林樹木與巨嘴鳥 (Toucan) -->
+                        <g transform="translate(30, 15)">
+                            <!-- 熱帶闊葉棕櫚 -->
+                            <path d="M35,150 Q42,95 25,50" fill="none" stroke="#78350F" stroke-width="7" stroke-linecap="round"/>
+                            <path d="M25,50 Q-5,35 -10,65 Q10,55 25,50 Z" fill="#10B981"/>
+                            <path d="M25,50 Q55,25 75,55 Q50,52 25,50 Z" fill="#34D399"/>
+                            <path d="M25,50 Q15,15 45,15 Q35,35 25,50 Z" fill="#059669"/>
+                            <!-- 可愛巨嘴鳥 -->
+                            <ellipse cx="78" cy="82" rx="16" ry="22" fill="#0F172A"/>
+                            <ellipse cx="83" cy="78" rx="10" ry="12" fill="#FFFFFF"/>
+                            <path d="M88,68 Q125,64 128,78 Q105,82 88,78 Z" fill="#FEDD00"/>
+                            <path d="M115,69 Q127,71 128,78 L115,79 Z" fill="#F97316"/>
+                            <circle cx="84" cy="72" r="2.5" fill="#002776"/>
+                            <text x="65" y="148" fill="#A7F3D0" font-size="11" font-weight="900" text-anchor="middle">亞馬遜雨林</text>
+                        </g>
+
+                        <!-- 左中元素 2：經典黑白足球 -->
+                        <g transform="translate(175, 92)" class="animate-float-slow">
+                            <circle cx="28" cy="28" r="25" fill="#FFFFFF" stroke="#002776" stroke-width="2.5"/>
+                            <polygon points="28,16 38,23 34,35 22,35 18,23" fill="#0F172A"/>
+                            <polygon points="28,3 35,8 32,12 24,12 21,8" fill="#0F172A"/>
+                            <polygon points="49,21 44,28 48,36 52,29" fill="#0F172A"/>
+                            <polygon points="7,21 12,28 8,36 4,29" fill="#0F172A"/>
+                            <text x="28" y="68" fill="#FEDD00" font-size="11" font-weight="900" text-anchor="middle">足球王國</text>
+                        </g>
+
+                        <!-- 中央核心元素：巴西國土輪廓＋國旗天球徽章＋黃金寶藏箱 -->
+                        <g transform="translate(275, 10)">
+                            <!-- 巴西領土輪廓（金邊綠底） -->
+                            <path d="M68,14 L98,11 L122,32 L156,44 L195,68 L200,92 L182,122 L162,146 L136,165 L118,155 L124,134 L106,115 L88,100 L65,85 L42,68 L36,44 L58,26 Z"
+                                  fill="#009B3A" stroke="#FEDD00" stroke-width="3.5"/>
+                            <!-- 國旗天球與「知識就是力量」星帶 -->
+                            <circle cx="118" cy="78" r="32" fill="#002776" stroke="#FEDD00" stroke-width="2.5"/>
+                            <path d="M87,73 Q118,64 149,85" fill="none" stroke="#FFFFFF" stroke-width="5.5"/>
+                            <circle cx="105" cy="90" r="2" fill="#FFFFFF"/>
+                            <circle cx="118" cy="95" r="2.2" fill="#FFFFFF"/>
+                            <circle cx="130" cy="89" r="1.8" fill="#FFFFFF"/>
+                            <circle cx="118" cy="84" r="1.8" fill="#FFFFFF"/>
+                            <!-- 前方閃耀黃金寶藏箱 -->
+                            <g transform="translate(88, 104)">
+                                <rect x="4" y="18" width="52" height="30" rx="5" fill="#B45309" stroke="#FEDD00" stroke-width="2.5"/>
+                                <path d="M2,18 Q30,2 58,18 Z" fill="#D97706" stroke="#FEDD00" stroke-width="2.5"/>
+                                <rect x="24" y="16" width="12" height="14" rx="2" fill="#FEDD00"/>
+                                <circle cx="30" cy="23" r="2.5" fill="#002776"/>
+                            </g>
+                        </g>
+
+                        <!-- 右中元素 3：嘉年華羽毛面具 -->
+                        <g transform="translate(495, 82)" class="animate-float">
+                            <!-- 扇形華麗羽毛 -->
+                            <path d="M32,32 Q10,0 24,-8 Q36,10 32,32 Z" fill="#FEDD00"/>
+                            <path d="M32,32 Q32,-6 44,-6 Q46,12 32,32 Z" fill="#009B3A" stroke="#FEDD00" stroke-width="1"/>
+                            <path d="M32,32 Q54,2 62,12 Q48,24 32,32 Z" fill="#38BDF8"/>
+                            <!-- 嘉年華眼罩面具 -->
+                            <path d="M6,34 Q32,22 58,34 Q54,50 32,44 Q10,50 6,34 Z" fill="#FEDD00" stroke="#002776" stroke-width="2"/>
+                            <ellipse cx="20" cy="36" rx="6" ry="4" fill="#002776"/>
+                            <ellipse cx="44" cy="36" rx="6" ry="4" fill="#002776"/>
+                            <text x="32" y="72" fill="#FEDD00" font-size="11" font-weight="900" text-anchor="middle">狂歡節文化</text>
+                        </g>
+
+                        <!-- 右側元素 4：里約救世基督像與海岸山峰 -->
+                        <g transform="translate(585, 18)">
+                            <polygon points="15,142 65,45 115,142" fill="#065F46" stroke="#34D399" stroke-width="1.5"/>
+                            <!-- 基督像 -->
+                            <rect x="62" y="22" width="6" height="23" fill="#FFFFFF"/>
+                            <rect x="49" y="27" width="32" height="4.5" fill="#FFFFFF"/>
+                            <circle cx="65" cy="19" r="3.5" fill="#FFFFFF"/>
+                            <path d="M5,142 Q65,132 125,142 L125,152 L5,152 Z" fill="#38BDF8"/>
+                            <text x="65" y="148" fill="#E0F2FE" font-size="10" font-weight="900" text-anchor="middle">里約大西洋海岸</text>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- 下方文字與操作區 -->
+                <div class="p-6 sm:p-8 text-center">
+                    <div class="inline-flex items-center space-x-2 bg-[#002776] text-[#FEDD00] px-4 py-1 rounded-full text-xs sm:text-sm font-black mb-3 shadow">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        <span>初三地理科上學期專題報告・自然與人文深度探索</span>
+                    </div>
+
+                    <h2 class="text-3xl sm:text-5xl font-black text-[#002776] tracking-tight mb-3">
+                        《巴西大冒險》
+                        <span class="block sm:inline text-transparent bg-clip-text bg-gradient-to-r from-[#009B3A] via-[#D97706] to-[#002776] text-2xl sm:text-4xl">尋找失落的寶藏</span>
+                    </h2>
+
+                    <p class="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed mb-5">
+                        歡迎來到熱情奔放的森巴國度！你將擁有 <strong class="text-rose-600">3 顆生命值 ❤️</strong>，穿越亞馬遜雨林、巴西高原與狂歡節舞台，挑戰五大關卡共 <strong class="text-[#009B3A]">25 道地理謎題</strong>（每題 100 分，題序隨機洗牌！）。集齊五塊寶藏拼圖，解鎖傳說中的<strong>「黃金太陽神像與亞馬遜之心」</strong>！
+                    </p>
+
+                    <!-- 探險規則速覽卡（巴西三原色徽章設計） -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-2xl mx-auto mb-6 text-xs font-bold">
+                        <div class="bg-rose-50 border-2 border-rose-200 text-rose-800 p-2.5 rounded-2xl">
+                            <i class="fa-solid fa-heart text-rose-500 text-base block mb-1"></i>
+                            初始 3 顆生命值
+                        </div>
+                        <div class="bg-amber-50 border-2 border-[#FEDD00] text-amber-900 p-2.5 rounded-2xl">
+                            <i class="fa-solid fa-coins text-amber-500 text-base block mb-1"></i>
+                            答對 +100 分
+                        </div>
+                        <div class="bg-emerald-50 border-2 border-[#009B3A]/40 text-[#006B27] p-2.5 rounded-2xl">
+                            <i class="fa-solid fa-puzzle-piece text-[#009B3A] text-base block mb-1"></i>
+                            過關得寶藏拼圖
+                        </div>
+                        <div class="bg-sky-50 border-2 border-[#002776]/30 text-[#002776] p-2.5 rounded-2xl">
+                            <i class="fa-solid fa-earth-americas text-[#002776] text-base block mb-1"></i>
+                            人地關係與保育任務
+                        </div>
+                    </div>
+
+                    <!-- 探險家姓名輸入 -->
+                    <div class="max-w-sm mx-auto mb-6">
+                        <label for="player-name-input" class="block text-left text-xs font-black text-[#002776] uppercase mb-1 ml-1">輸入探險家代號</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-compass absolute left-4 top-1/2 -translate-y-1/2 text-[#009B3A] text-lg"></i>
+                            <input type="text" id="player-name-input" maxlength="12" placeholder="例如：初三地理探險家" 
+                                class="w-full pl-11 pr-4 py-3 rounded-2xl border-2 border-[#009B3A]/50 focus:border-[#002776] focus:outline-none bg-white font-bold text-slate-800 text-center sm:text-left shadow-inner">
+                        </div>
+                    </div>
+
+                    <!-- 開始按鈕 -->
+                    <button onclick="startGame()" class="btn-brazil-yellow font-black text-lg sm:text-xl px-10 py-4 rounded-2xl inline-flex items-center space-x-3 cursor-pointer">
+                        <span>踏上尋寶之旅</span>
+                        <i class="fa-solid fa-compass"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==================== 畫面 2：探險地圖（關卡與巴西國旗菱形寶藏拼圖盤） ==================== -->
+            <section id="screen-map" class="hidden glass-panel rounded-3xl p-5 sm:p-8 fade-in">
+                <!-- 探險家狀態與拼圖收集盤 -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 mb-6 border-b-2 border-slate-200">
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <span class="bg-[#009B3A] text-white text-xs font-black px-2.5 py-0.5 rounded-lg">探險總部</span>
+                            <h2 class="text-xl sm:text-2xl font-black text-[#002776]">探險家：<span id="display-player-name" class="text-[#009B3A]">初三探險家</span></h2>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">請依序挑戰五個關卡，每完成一關即可點亮一塊巴西寶藏拼圖！</p>
+                    </div>
+
+                    <!-- 5 塊寶藏拼圖收集盤（巴西藍底金邊） -->
+                    <div onclick="openPuzzleModal()" class="bg-[#002776] hover:bg-[#0A3891] text-white p-3 rounded-2xl flex items-center justify-between sm:justify-start space-x-3 shadow-md cursor-pointer transition border-2 border-[#FEDD00]" title="點擊查看拼圖詳情">
+                        <div class="text-left">
+                            <div class="text-[11px] font-black text-[#FEDD00]"><i class="fa-solid fa-puzzle-piece mr-1"></i>神秘寶藏拼圖</div>
+                            <div class="text-[10px] text-sky-200">集齊 5 塊解鎖終極秘寶</div>
+                        </div>
+                        <div id="map-puzzle-slots" class="flex items-center space-x-1.5">
+                            <!-- 動態生成 5 個拼圖槽位 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 五大關卡卡片網格 -->
+                <div id="levels-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                    <!-- 由 JavaScript 動態生成 5 個關卡 -->
+                </div>
+
+                <!-- 當集齊 5 塊拼圖時顯示解鎖神秘寶藏橫幅 -->
+                <div id="unlock-treasure-banner" class="hidden bg-gradient-to-r from-[#FEDD00] via-amber-300 to-[#FEDD00] p-4 sm:p-5 rounded-2xl text-[#002776] border-2 border-[#009B3A] flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl animate-pulse-gold">
+                    <div class="flex items-center space-x-3 text-center sm:text-left">
+                        <div class="w-12 h-12 rounded-2xl bg-[#002776] text-[#FEDD00] flex items-center justify-center text-2xl shrink-0">
+                            <i class="fa-solid fa-box-open"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-black text-lg">五塊寶藏拼圖已全部集齊！</h3>
+                            <p class="text-xs sm:text-sm font-bold text-[#002776]/90">神秘寶藏的封印已經鬆動，立即開啟寶箱並查看你的最終探險評級！</p>
+                        </div>
+                    </div>
+                    <button onclick="openMysteryTreasureUnlock()" class="btn-brazil-blue font-black px-6 py-3.5 rounded-xl whitespace-nowrap cursor-pointer">
+                        解鎖神秘寶藏 <i class="fa-solid fa-key ml-1"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==================== 畫面 3：關卡多元題型答題介面（含動態關卡主題插畫橫幅） ==================== -->
+            <section id="screen-quiz" class="hidden glass-panel rounded-3xl overflow-hidden fade-in">
+                <!-- 動態關卡主題裝飾橫幅（隨關卡切換雨林/動物/美食/足球/狂歡節插畫） -->
+                <div id="quiz-level-banner" class="w-full h-24 sm:h-28 bg-gradient-to-r from-[#006B27] to-[#002776] relative overflow-hidden border-b-2 border-[#FEDD00] flex items-center justify-between px-4 sm:px-8">
+                    <div class="z-10">
+                        <span id="quiz-level-badge" class="bg-[#FEDD00] text-[#002776] font-black text-xs sm:text-sm px-3 py-1 rounded-full shadow">
+                            關卡 1：巴西地理探索
+                        </span>
+                        <p id="quiz-level-theme-sub" class="text-white/95 text-xs sm:text-sm font-bold mt-1.5 drop-shadow">
+                            探索南美心臟的緯度、地形與遷都智慧
+                        </p>
+                    </div>
+                    <!-- 右側專屬關卡 SVG 插畫 -->
+                    <div id="quiz-banner-artwork" class="h-20 sm:h-24 w-44 sm:w-56 flex items-center justify-end z-10">
+                        <!-- 由 JS 動態注入 -->
+                    </div>
+                </div>
+
+                <div class="p-4 sm:p-8">
+                    <!-- 頂部關卡導覽與進度 -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <button onclick="backToMap()" class="text-[#002776] hover:text-[#009B3A] font-bold text-xs sm:text-sm flex items-center space-x-1 py-1 px-2.5 rounded-lg bg-slate-100 hover:bg-emerald-50 transition cursor-pointer">
+                            <i class="fa-solid fa-map"></i>
+                            <span>返回地圖</span>
+                        </button>
+                        <div class="flex items-center space-x-1.5">
+                            <span id="question-category-tag" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800">
+                                <i class="fa-solid fa-mountain-sun mr-1"></i>自然地理
+                            </span>
+                            <span id="question-type-tag" class="text-xs font-black px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800">
+                                <i class="fa-solid fa-list-check mr-1"></i>選擇題
+                            </span>
+                        </div>
+                        <span id="quiz-progress-text" class="font-black text-[#002776] text-xs sm:text-sm bg-[#FEDD00]/40 border border-[#FEDD00] px-3 py-1 rounded-full">
+                            第 1 / 5 題
+                        </span>
+                    </div>
+
+                    <!-- 視覺進度條（巴西綠黃漸層） -->
+                    <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mb-4">
+                        <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-[#009B3A] via-[#FEDD00] to-[#002776] transition-all duration-300" style="width: 20%;"></div>
+                    </div>
+
+                    <!-- 人地因果關係核心概念標籤 -->
+                    <div class="mb-4">
+                        <span id="question-nexus-tag" class="inline-flex items-center text-[11px] sm:text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-[#002776] border border-indigo-200">
+                            <i class="fa-solid fa-diagram-project mr-1.5 text-[#009B3A]"></i>人地因果鏈：緯度位置 ➔ 熱帶氣候分布
+                        </span>
+                    </div>
+
+                    <!-- 情境任務背景卡片（僅在「情境任務」題型顯示） -->
+                    <div id="scenario-mission-box" class="hidden mb-4 bg-gradient-to-r from-emerald-50 via-amber-50 to-sky-50 border-l-4 border-[#009B3A] p-3.5 sm:p-4 rounded-r-2xl text-xs sm:text-sm text-slate-800 shadow-sm">
+                        <div class="font-black text-[#006B27] mb-1 flex items-center">
+                            <i class="fa-solid fa-leaf mr-1.5 text-[#009B3A]"></i>【生態保育與可持續發展情境任務】
+                        </div>
+                        <p id="scenario-mission-text" class="leading-relaxed"></p>
+                    </div>
+
+                    <!-- 問題文字 -->
+                    <h3 id="question-text" class="text-lg sm:text-2xl font-black text-slate-800 leading-snug mb-5">
+                        題目載入中...
+                    </h3>
+
+                    <!-- 題型 A：SVG 圖片辨認展示區（僅在「圖片辨認」題型顯示） -->
+                    <div id="visual-svg-container" class="hidden mb-5 bg-[#002776] rounded-2xl p-3 sm:p-4 border-2 border-[#FEDD00] shadow-inner flex flex-col items-center">
+                        <div id="visual-svg-art" class="w-full max-w-md h-48 sm:h-56 flex items-center justify-center">
+                            <!-- 動態注入專屬 SVG 地理插畫 -->
+                        </div>
+                        <div class="text-[11px] text-[#FEDD00] mt-2 font-bold">
+                            <i class="fa-solid fa-magnifying-glass mr-1"></i>請仔細觀察圖中的地理要素與因果關聯並作答
+                        </div>
+                    </div>
+
+                    <!-- 題型 B：標準四選一選項區 -->
+                    <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-5">
+                        <!-- 動態生成選項 -->
+                    </div>
+
+                    <!-- 題型 C：巴西互動地圖定位區 -->
+                    <div id="map-pinpoint-container" class="hidden mb-5">
+                        <div class="bg-sky-50 border-2 border-[#002776]/30 rounded-2xl p-3 sm:p-5 flex flex-col items-center">
+                            <div class="text-xs sm:text-sm font-bold text-[#002776] mb-3 text-center">
+                                <i class="fa-solid fa-location-dot text-rose-500 mr-1"></i>請直接點擊下方巴西地圖上的<strong>目標地點標記（A / B / C / D）</strong>進行定位！
+                            </div>
+                            <div class="w-full max-w-md bg-sky-100/80 rounded-2xl p-2 border-2 border-[#009B3A]/40 shadow-inner">
+                                <svg id="brazil-interactive-svg" viewBox="0 0 400 380" class="w-full h-auto select-none">
+                                    <rect x="0" y="0" width="400" height="380" rx="16" fill="#bae6fd" />
+                                    <line x1="0" y1="95" x2="400" y2="95" stroke="#002776" stroke-width="1.2" stroke-dasharray="5,5" />
+                                    <text x="12" y="89" fill="#002776" font-size="10" font-weight="bold">赤道 (0°)</text>
+                                    <line x1="0" y1="275" x2="400" y2="275" stroke="#002776" stroke-width="1.2" stroke-dasharray="5,5" />
+                                    <text x="12" y="269" fill="#002776" font-size="10" font-weight="bold">南回歸線 (23.5°S)</text>
+                                    <text x="315" y="160" fill="#002776" font-size="13" font-weight="900" opacity="0.7">大西洋</text>
+
+                                    <!-- 巴西領土輪廓簡圖（巴西國旗綠） -->
+                                    <path d="M125,35 L175,30 L215,65 L275,85 L345,125 L355,165 L325,220 L290,265 L245,305 L215,355 L185,335 L195,295 L165,260 L135,235 L95,205 L55,175 L45,130 L85,95 L110,65 Z" 
+                                          fill="#009B3A" stroke="#FEDD00" stroke-width="3" />
+                                    
+                                    <!-- 亞馬遜平原低地區 -->
+                                    <path d="M65,135 Q140,85 235,95 Q210,155 110,165 Z" fill="#006B27" opacity="0.65" />
+                                    <text x="115" y="130" fill="#ecfdf5" font-size="11" font-weight="bold">亞馬遜平原</text>
+
+                                    <!-- 巴西高原區（國旗黃光澤） -->
+                                    <path d="M165,185 Q265,155 315,200 Q285,270 215,285 Q175,245 165,185 Z" fill="#FEDD00" opacity="0.55" />
+                                    <text x="210" y="225" fill="#002776" font-size="11" font-weight="900">巴西高原</text>
+
+                                    <!-- 亞馬遜河主幹流線 -->
+                                    <path d="M62,132 Q145,118 242,92" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" />
+
+                                    <!-- 四個動態可點擊標記群組 -->
+                                    <g id="map-pins-layer"></g>
+                                </svg>
+                            </div>
+                            <div id="map-legend-list" class="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full mt-3 text-xs">
+                                <!-- 動態填入 A/B/C/D 提示標籤 -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 題型 D：配對題互動區 -->
+                    <div id="matching-container" class="hidden mb-5">
+                        <div class="bg-indigo-50/80 border-2 border-[#002776]/30 rounded-2xl p-3 sm:p-5">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                <span class="text-xs sm:text-sm font-bold text-[#002776]">
+                                    <i class="fa-solid fa-link mr-1 text-[#009B3A]"></i>先點擊左側「地理因子」，再點擊右側對應的「影響或結果」完成 3 組配對：
+                                </span>
+                                <button id="reset-matching-btn" onclick="resetCurrentMatching()" class="text-xs bg-white hover:bg-indigo-100 text-[#002776] font-bold px-2.5 py-1 rounded-lg border border-indigo-300 transition cursor-pointer">
+                                    重設連線
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3 sm:gap-6">
+                                <div id="matching-left-col" class="space-y-2.5"></div>
+                                <div id="matching-right-col" class="space-y-2.5"></div>
+                            </div>
+                            <div class="mt-4 text-center">
+                                <button id="submit-matching-btn" onclick="submitMatchingAnswer()" disabled class="btn-brazil-green disabled:bg-slate-300 disabled:shadow-none font-black px-8 py-2.5 rounded-xl text-sm sm:text-base transition cursor-pointer disabled:cursor-not-allowed">
+                                    提交配對答案 (<span id="matching-count-status">0/3</span>)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 答題解析回饋框（含正確答案、人地因果解說與資料來源） -->
+                    <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 mb-2 border-2 transition-all">
+                        <div class="flex items-start space-x-3">
+                            <div id="feedback-icon" class="w-9 h-9 rounded-full flex items-center justify-center text-white shrink-0 mt-0.5 shadow">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+                            <div class="flex-grow">
+                                <h4 id="feedback-title" class="font-black text-base sm:text-lg mb-1">回答正確！</h4>
+                                <div id="feedback-correct-answer" class="text-xs sm:text-sm font-black px-3 py-1.5 rounded-xl bg-white/95 border border-slate-200 text-[#006B27] mb-2 inline-block">
+                                    正確答案：...
+                                </div>
+                                <p id="feedback-explanation" class="text-xs sm:text-sm leading-relaxed text-slate-700 bg-white/80 p-3 rounded-xl mb-2">
+                                    詳細地理知識解說...
+                                </p>
+                                <div id="feedback-source" class="text-[11px] text-slate-600 font-medium flex items-center">
+                                    <i class="fa-solid fa-book-bookmark mr-1.5 text-[#002776]"></i>
+                                    <span>資料來源：...</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex justify-end">
+                            <button id="next-question-btn" onclick="nextQuestion()" class="btn-brazil-green font-black px-6 py-2.5 rounded-xl text-sm sm:text-base flex items-center space-x-2 cursor-pointer">
+                                <span>下一題</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 畫面 4：過關獲得寶藏拼圖畫面 ==================== -->
+            <section id="screen-level-complete" class="hidden glass-panel rounded-3xl p-6 sm:p-10 text-center fade-in">
+                <div class="inline-block bg-[#FEDD00] text-[#002776] font-black text-xs sm:text-sm px-4 py-1 rounded-full mb-3 shadow">
+                    <i class="fa-solid fa-sparkles mr-1"></i> 關卡挑戰成功！
+                </div>
+
+                <h2 id="complete-level-title" class="text-2xl sm:text-3xl font-black text-[#002776] mb-2">
+                    成功探索：巴西地理探索
+                </h2>
+                <p id="complete-level-stats" class="text-sm sm:text-base text-slate-600 mb-6">
+                    本關答對 <span class="font-black text-[#009B3A]">5</span> / 5 題！
+                </p>
+
+                <!-- 獲得寶藏拼圖展示台（巴西國旗藍綠漸層與金框） -->
+                <div class="max-w-sm mx-auto bg-gradient-to-b from-[#002776] to-[#005C22] rounded-3xl p-6 text-white shadow-2xl border-3 border-[#FEDD00] mb-7 relative overflow-hidden">
+                    <div class="text-xs font-bold text-[#FEDD00] uppercase tracking-widest mb-3">獲得第 <span id="reward-piece-num">1</span> 塊寶藏拼圖</div>
+                    <div id="reward-puzzle-svg" class="w-24 h-24 mx-auto rounded-2xl bg-[#FEDD00]/20 border-2 border-[#FEDD00] flex items-center justify-center mb-3 animate-float">
+                        <!-- 動態注入專屬拼圖圖示 -->
+                    </div>
+                    <h3 id="reward-treasure-name" class="text-xl font-black text-[#FEDD00] mb-1">拼圖碎片 I：翡翠羅盤</h3>
+                    <p id="reward-treasure-desc" class="text-xs text-emerald-100 leading-relaxed">
+                        象徵精準掌握巴西的經緯度位置、兩大地形區與氣候分佈！
+                    </p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button onclick="backToMap()" class="btn-brazil-yellow font-black px-8 py-3.5 rounded-2xl text-base sm:text-lg flex items-center space-x-2 cursor-pointer">
+                        <span>返回地圖查看拼圖進度</span>
+                        <i class="fa-solid fa-puzzle-piece"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==================== 畫面 5：解鎖神秘寶藏儀式畫面（巴西國旗菱形天球＋黃金神像寶藏） ==================== -->
+            <section id="screen-mystery-treasure" class="hidden glass-panel rounded-3xl p-6 sm:p-10 text-center fade-in">
+                <div class="inline-block bg-[#009B3A] text-white font-black text-xs sm:text-sm px-4 py-1 rounded-full mb-3 shadow">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-1 text-[#FEDD00]"></i> 五塊拼圖完美契合！
+                </div>
+
+                <h2 class="text-2xl sm:text-4xl font-black text-[#002776] mb-2">
+                    解鎖神秘寶藏：<br>
+                    <span class="text-[#009B3A]">「黃金太陽神像與亞馬遜之心」</span>
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto mb-6">
+                    五塊寶藏拼圖合成了巴西國旗的綠、黃、藍聖徽，開啟了封印千年的南美秘寶！這件聖物象徵著自然生態（亞馬遜雨林與高原）與多元人文（熱情、足球與狂歡節）的和諧共生。
+                </p>
+
+                <!-- 神秘寶藏精緻 SVG 插畫（融入巴西國旗菱形天球與黃金寶藏） -->
+                <div class="max-w-xs mx-auto bg-gradient-to-b from-[#002776] via-[#006B27] to-[#002776] p-6 rounded-3xl border-4 border-[#FEDD00] shadow-2xl mb-7 animate-pulse-gold">
+                    <svg viewBox="0 0 220 190" class="w-48 h-44 mx-auto animate-float">
+                        <defs>
+                            <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#FEDD00" stop-opacity="0.95"/>
+                                <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+                            </radialGradient>
+                        </defs>
+                        <!-- 巴西國旗黃色菱形聖光背景 -->
+                        <polygon points="110,6 212,95 110,184 8,95" fill="#FEDD00" opacity="0.28" stroke="#FEDD00" stroke-width="2"/>
+                        <circle cx="110" cy="92" r="78" fill="url(#sunGlow)" />
+                        <!-- 太陽神光芒 -->
+                        <polygon points="110,12 122,42 155,27 145,60 180,67 152,90 178,117 142,117 150,150 110,132 70,150 78,117 42,117 68,90 40,67 75,60 65,27 98,42" fill="#FEDD00" stroke="#92400E" stroke-width="2"/>
+                        <!-- 巴西藍天球神像面具 -->
+                        <circle cx="110" cy="92" r="42" fill="#002776" stroke="#FEDD00" stroke-width="3.5"/>
+                        <path d="M72,86 Q110,76 148,96" fill="none" stroke="#FFFFFF" stroke-width="4" opacity="0.85"/>
+                        <circle cx="95" cy="82" r="5.5" fill="#FEDD00"/>
+                        <circle cx="125" cy="82" r="5.5" fill="#FEDD00"/>
+                        <path d="M94,106 Q110,118 126,106" fill="none" stroke="#FEDD00" stroke-width="3.5" stroke-linecap="round"/>
+                        <!-- 亞馬遜之心雨林綠寶石 -->
+                        <polygon points="110,124 126,144 110,168 94,144" fill="#009B3A" stroke="#FFFFFF" stroke-width="2.5"/>
+                    </svg>
+                    <div class="text-[#FEDD00] font-black text-sm mt-2">傳說級地理秘寶・已登錄探險檔案</div>
+                </div>
+
+                <button onclick="showSummaryScreen(true)" class="btn-brazil-yellow font-black text-lg px-9 py-4 rounded-2xl inline-flex items-center space-x-2 cursor-pointer">
+                    <span>查看最終探險結算報告</span>
+                    <i class="fa-solid fa-award"></i>
+                </button>
+            </section>
+
+            <!-- ==================== 畫面 6：遊戲結束結算報告 ==================== -->
+            <section id="screen-summary" class="hidden glass-panel rounded-3xl p-6 sm:p-10 text-center fade-in">
+                <div id="summary-badge-icon" class="w-24 h-24 mx-auto rounded-full bg-gradient-to-tr from-[#FEDD00] to-amber-300 flex items-center justify-center text-5xl text-[#002776] border-4 border-[#009B3A] shadow-xl mb-4 animate-float">
+                    <i class="fa-solid fa-crown"></i>
+                </div>
+
+                <div id="summary-status-tag" class="inline-block bg-emerald-100 text-[#006B27] font-black text-xs px-3 py-1 rounded-full mb-2">
+                    探險圓滿成功
+                </div>
+
+                <h2 id="summary-title" class="text-2xl sm:text-4xl font-black text-[#002776] mb-2">
+                    恭喜完成《巴西大冒險》！
+                </h2>
+                <p id="summary-subtitle" class="text-slate-600 text-sm sm:text-base mb-6">
+                    探險家 <span id="summary-player-name" class="font-black text-[#009B3A]">初三探險家</span> 的最終地理探險成績單
+                </p>
+
+                <!-- 核心數據統計卡片 -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto mb-6">
+                    <div class="bg-amber-50 border-2 border-[#FEDD00] p-3.5 rounded-2xl">
+                        <div class="text-xs text-slate-500 font-bold mb-1">最終總分</div>
+                        <div id="summary-score" class="text-2xl sm:text-3xl font-black text-amber-600">2500</div>
+                        <div class="text-[10px] text-slate-400">滿分 2500 分</div>
+                    </div>
+                    <div class="bg-emerald-50 border-2 border-[#009B3A]/40 p-3.5 rounded-2xl">
+                        <div class="text-xs text-slate-500 font-bold mb-1">答題正確率</div>
+                        <div id="summary-accuracy" class="text-2xl sm:text-3xl font-black text-[#009B3A]">100%</div>
+                        <div id="summary-correct-detail" class="text-[10px] text-slate-400">答對 25 / 25 題</div>
+                    </div>
+                    <div class="bg-rose-50 border-2 border-rose-200 p-3.5 rounded-2xl">
+                        <div class="text-xs text-slate-500 font-bold mb-1">剩餘生命 / 拼圖</div>
+                        <div id="summary-hearts-puzzles" class="text-lg sm:text-xl font-black text-rose-600 pt-1">3❤️ / 5🧩</div>
+                        <div class="text-[10px] text-slate-400">生存與收集狀態</div>
+                    </div>
+                    <div class="bg-sky-50 border-2 border-[#002776]/30 p-3.5 rounded-2xl">
+                        <div class="text-xs text-slate-500 font-bold mb-1">探險等級稱號</div>
+                        <div id="summary-rank" class="text-sm sm:text-base font-black text-[#002776] pt-1.5">傳奇地理大宗師</div>
+                    </div>
+                </div>
+
+                <!-- 探險評語建議 -->
+                <div id="summary-comment-box" class="max-w-2xl mx-auto bg-slate-100 border border-slate-200 rounded-2xl p-4 text-xs sm:text-sm text-slate-700 mb-7">
+                    評語載入中...
+                </div>
+
+                <!-- 操作按鈕組 -->
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <button onclick="restartGameImmediately()" class="btn-brazil-yellow font-black px-7 py-3.5 rounded-2xl text-sm sm:text-base flex items-center space-x-2 cursor-pointer">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>重新開始（隨機洗牌新挑戰）</span>
+                    </button>
+                    <button onclick="openKnowledgeModal()" class="btn-brazil-green font-black px-6 py-3.5 rounded-2xl text-sm sm:text-base flex items-center space-x-2 cursor-pointer">
+                        <i class="fa-solid fa-book-open"></i>
+                        <span>複習知識庫與參考資料來源</span>
+                    </button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- 頁尾說明 -->
+    <footer class="w-full text-center py-3 px-4 text-white/90 text-xs">
+        <p>初三地理科上學期專題報告作品 ｜ 《巴西大冒險：尋找失落的寶藏》 ｜ <button onclick="openKnowledgeModal('sources')" class="underline text-[#FEDD00] hover:text-white font-bold cursor-pointer">查看權威資料來源與參考網址</button></p>
+    </footer>
+
+    <!-- ==================== 彈窗 1：五塊寶藏拼圖合成盤檢視器 ==================== -->
+    <div id="puzzle-modal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 text-center shadow-2xl border-3 border-[#FEDD00] fade-in">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-black text-lg text-[#002776]"><i class="fa-solid fa-puzzle-piece text-[#009B3A] mr-1.5"></i>神秘寶藏拼圖進度盤</h3>
+                <button onclick="closePuzzleModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">每完成一個關卡即可獲得一塊拼圖，集齊全部 5 塊即可合成巴西國旗聖徽並解鎖傳說寶藏！</p>
+
+            <!-- 互動五塊拼圖視覺盤（巴西藍底） -->
+            <div id="puzzle-board-grid" class="grid grid-cols-5 gap-2 bg-[#002776] p-4 rounded-2xl mb-4 border-2 border-[#FEDD00]">
+                <!-- 動態填入 5 塊拼圖 -->
+            </div>
+
+            <div id="puzzle-detail-list" class="text-left space-y-2 max-h-48 overflow-y-auto mb-4 text-xs">
+                <!-- 動態列出各關拼圖名稱與解鎖狀態 -->
+            </div>
+
+            <button onclick="closePuzzleModal()" class="w-full py-2.5 rounded-xl bg-[#009B3A] hover:bg-[#00B845] text-white font-black text-sm cursor-pointer">關閉視窗</button>
+        </div>
+    </div>
+
+    <!-- ==================== 彈窗 2：25 題地理知識庫與權威資料來源（專題報告展示專用） ==================== -->
+    <div id="knowledge-modal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-white rounded-3xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl border-3 border-[#FEDD00] overflow-hidden fade-in">
+            <div class="bg-[#002776] text-white px-5 py-4 flex items-center justify-between border-b-2 border-[#FEDD00]">
+                <div class="flex items-center space-x-2.5">
+                    <i class="fa-solid fa-book-atlas text-[#FEDD00] text-xl"></i>
+                    <div>
+                        <h3 class="font-black text-base sm:text-lg">巴西地理知識庫、人地因果網與參考資料來源</h3>
+                        <p class="text-xs text-sky-200">完整收錄 25 道題目解析、生態保育理念與國際權威參考網址</p>
+                    </div>
+                </div>
+                <button onclick="closeKnowledgeModal()" class="w-9 h-9 rounded-full bg-sky-900 hover:bg-sky-800 flex items-center justify-center text-white transition cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- 關卡與資料來源篩選按鈕 -->
+            <div class="bg-slate-100 px-4 py-2.5 border-b border-slate-200 flex items-center space-x-2 overflow-x-auto">
+                <button onclick="filterKnowledge('all')" class="kb-filter-btn bg-[#009B3A] text-white px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer" data-filter="all">全部題目 (25題)</button>
+                <button onclick="filterKnowledge(0)" class="kb-filter-btn bg-white text-slate-700 hover:bg-emerald-50 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer" data-filter="0">1. 氣候與地形</button>
+                <button onclick="filterKnowledge(1)" class="kb-filter-btn bg-white text-slate-700 hover:bg-emerald-50 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer" data-filter="1">2. 雨林與保育</button>
+                <button onclick="filterKnowledge(2)" class="kb-filter-btn bg-white text-slate-700 hover:bg-emerald-50 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer" data-filter="2">3. 農業與能源</button>
+                <button onclick="filterKnowledge(3)" class="kb-filter-btn bg-white text-slate-700 hover:bg-emerald-50 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer" data-filter="3">4. 人口與城市</button>
+                <button onclick="filterKnowledge(4)" class="kb-filter-btn bg-white text-slate-700 hover:bg-emerald-50 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer" data-filter="4">5. 文化與永續</button>
+                <button onclick="filterKnowledge('sources')" class="kb-filter-btn bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200 px-3 py-1 rounded-full text-xs font-black whitespace-nowrap cursor-pointer" data-filter="sources">
+                    <i class="fa-solid fa-link mr-1"></i>權威資料來源與網址
+                </button>
+            </div>
+
+            <!-- 知識條目與資料來源列表 -->
+            <div id="knowledge-list" class="p-4 sm:p-6 overflow-y-auto space-y-4 flex-grow">
+                <!-- 由 JavaScript 動態生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 自訂確認訊息框 ==================== -->
+    <div id="custom-confirm-modal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl border-2 border-[#FEDD00] fade-in">
+            <div class="w-12 h-12 rounded-full bg-amber-100 text-[#002776] flex items-center justify-center text-xl mx-auto mb-3">
+                <i class="fa-solid fa-rotate-right"></i>
+            </div>
+            <h4 id="confirm-title" class="font-black text-lg text-[#002776] mb-1">確定要重新開始嗎？</h4>
+            <p id="confirm-desc" class="text-xs sm:text-sm text-slate-500 mb-5">生命值將恢復為 3 顆，分數與拼圖重置，且題目次序會重新隨機洗牌！</p>
+            <div class="flex space-x-3 justify-center">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm cursor-pointer">取消</button>
+                <button id="confirm-yes-btn" class="px-5 py-2 rounded-xl bg-[#009B3A] hover:bg-[#00B845] text-white font-bold text-sm cursor-pointer">確定重新開始</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JavaScript 核心遊戲邏輯與權威題庫 ==================== -->
+    <script>
+        /**
+         * 關卡頂部專屬主題裝飾橫幅 SVG（融入巴西地圖、雨林動物、咖啡美食、足球、嘉年華）
+         */
+        const LEVEL_BANNER_SVGS = [
+            // 關卡 1：巴西地理探索（巴西地圖與國旗天球＋高原地形）
+            `<svg viewBox="0 0 220 96" class="h-full w-auto">
+                <polygon points="110,4 210,48 110,92 10,48" fill="#FEDD00" opacity="0.22"/>
+                <path d="M85,10 L115,8 L142,26 L168,42 L152,72 L126,88 L108,74 L92,58 L70,42 Z" fill="#009B3A" stroke="#FEDD00" stroke-width="2.5"/>
+                <circle cx="122" cy="44" r="18" fill="#002776" stroke="#FFFFFF" stroke-width="1.5"/>
+                <path d="M105,41 Q122,36 139,47" fill="none" stroke="#FFFFFF" stroke-width="2.5"/>
+            </svg>`,
+            // 關卡 2：亞馬遜雨林探險（熱帶雨林、巨嘴鳥與美洲豹剪影）
+            `<svg viewBox="0 0 220 96" class="h-full w-auto">
+                <circle cx="45" cy="70" r="28" fill="#10B981" opacity="0.45"/>
+                <circle cx="85" cy="60" r="32" fill="#059669" opacity="0.65"/>
+                <!-- 巨嘴鳥 -->
+                <ellipse cx="135" cy="54" rx="12" ry="16" fill="#0F172A"/>
+                <ellipse cx="139" cy="50" rx="7" ry="9" fill="#FFFFFF"/>
+                <path d="M142,44 Q170,41 172,51 Q155,54 142,51 Z" fill="#FEDD00"/>
+                <path d="M162,45 Q171,46 172,51 L162,52 Z" fill="#F97316"/>
+                <!-- 熱帶棕櫚葉 -->
+                <path d="M185,90 Q175,55 198,25" fill="none" stroke="#78350F" stroke-width="4"/>
+                <path d="M198,25 Q175,18 170,35 Z" fill="#34D399"/>
+                <path d="M198,25 Q218,18 220,38 Z" fill="#10B981"/>
+            </svg>`,
+            // 關卡 3：巴西美食之旅（黃金咖啡杯、咖啡豆與熱帶甘蔗）
+            `<svg viewBox="0 0 220 96" class="h-full w-auto">
+                <!-- 咖啡熱氣 -->
+                <path d="M105,22 Q100,14 107,8" fill="none" stroke="#FEDD00" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M120,22 Q115,14 122,8" fill="none" stroke="#FEDD00" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- 咖啡杯 -->
+                <path d="M88,30 L138,30 L132,68 Q113,78 94,68 Z" fill="#FEDD00" stroke="#FFFFFF" stroke-width="2"/>
+                <path d="M138,36 Q152,36 152,48 Q152,58 135,58" fill="none" stroke="#FEDD00" stroke-width="4"/>
+                <ellipse cx="113" cy="75" rx="34" ry="6" fill="#009B3A" stroke="#FEDD00" stroke-width="1.5"/>
+                <!-- 黃金咖啡豆 -->
+                <ellipse cx="176" cy="58" rx="10" ry="14" transform="rotate(25 176 58)" fill="#78350F" stroke="#FEDD00" stroke-width="1.5"/>
+                <path d="M172,46 Q178,58 180,70" fill="none" stroke="#FEDD00" stroke-width="1.5"/>
+            </svg>`,
+            // 關卡 4：足球王國挑戰（經典黑白足球、五顆冠軍星與球門網）
+            `<svg viewBox="0 0 220 96" class="h-full w-auto">
+                <!-- 五星榮耀 -->
+                <text x="115" y="22" fill="#FEDD00" font-size="14" text-anchor="middle" letter-spacing="3">★★★★★</text>
+                <!-- 動感足球 -->
+                <circle cx="115" cy="58" r="26" fill="#FFFFFF" stroke="#002776" stroke-width="2.5"/>
+                <polygon points="115,46 125,53 121,65 109,65 105,53" fill="#0F172A"/>
+                <polygon points="115,33 122,38 119,42 111,42 108,38" fill="#0F172A"/>
+                <polygon points="136,51 131,58 135,66 139,59" fill="#0F172A"/>
+                <polygon points="94,51 99,58 95,66 91,59" fill="#0F172A"/>
+                <!-- 速度線 -->
+                <line x1="55" y1="48" x2="82" y2="48" stroke="#FEDD00" stroke-width="3" stroke-linecap="round"/>
+                <line x1="45" y1="60" x2="78" y2="60" stroke="#34D399" stroke-width="3" stroke-linecap="round"/>
+                <line x1="60" y1="72" x2="84" y2="72" stroke="#FEDD00" stroke-width="3" stroke-linecap="round"/>
+            </svg>`,
+            // 關卡 5：巴西文化嘉年華（華麗嘉年華羽毛面具與音符彩帶）
+            `<svg viewBox="0 0 220 96" class="h-full w-auto">
+                <!-- 華麗扇形羽毛 -->
+                <path d="M120,54 Q90,14 106,6 Q122,26 120,54 Z" fill="#FEDD00"/>
+                <path d="M120,54 Q120,8 134,8 Q136,28 120,54 Z" fill="#009B3A" stroke="#FEDD00" stroke-width="1.2"/>
+                <path d="M120,54 Q150,16 160,26 Q142,40 120,54 Z" fill="#38BDF8"/>
+                <!-- 嘉年華眼罩面具 -->
+                <path d="M84,56 Q120,42 156,56 Q150,78 120,70 Q90,78 84,56 Z" fill="#FEDD00" stroke="#002776" stroke-width="2.5"/>
+                <ellipse cx="104" cy="59" rx="8" ry="5" fill="#002776"/>
+                <ellipse cx="136" cy="59" rx="8" ry="5" fill="#002776"/>
+                <text x="62" y="45" fill="#FEDD00" font-size="18">♪</text>
+                <text x="175" y="42" fill="#34D399" font-size="18">♫</text>
+            </svg>`
+        ];
+
+        /**
+         * 內建 SVG 地理因果示意插畫庫（用於「圖片辨認」題型）
+         */
+        const SVG_ARTWORKS = {
+            // 1. 地形與氣候水文因果剖面圖（關卡1）
+            brazil_relief: `
+                <svg viewBox="0 0 360 190" class="w-full h-full">
+                    <rect width="360" height="190" rx="12" fill="#0f172a"/>
+                    <rect x="275" y="115" width="85" height="75" fill="#0284c7"/>
+                    <text x="315" y="150" fill="#e0f2fe" font-size="11" font-weight="bold" text-anchor="middle">大西洋</text>
+                    <path d="M10,125 L135,125 L155,75 L275,75 L275,190 L10,190 Z" fill="#009B3A"/>
+                    <path d="M155,75 L275,75 L275,115 L145,115 Z" fill="#FEDD00"/>
+                    <circle cx="45" cy="115" r="10" fill="#006B27"/><circle cx="75" cy="115" r="12" fill="#064e3b"/><circle cx="105" cy="115" r="10" fill="#006B27"/>
+                    <text x="72" y="95" fill="#6ee7b7" font-size="10.5" font-weight="bold" text-anchor="middle">北部：亞馬遜平原(低平)</text>
+                    <text x="210" y="62" fill="#FEDD00" font-size="10.5" font-weight="bold" text-anchor="middle">南部：巴西高原(海拔500-800m)</text>
+                    <text x="180" y="175" fill="#ffffff" font-size="10.5" font-weight="bold" text-anchor="middle">地形影響氣候與流向：河水自西向東與自南向北匯聚</text>
+                </svg>
+            `,
+            // 2. 亞馬遜雨林砍伐與生態循環破壞示意圖（關卡2）
+            rainforest_deforestation: `
+                <svg viewBox="0 0 360 190" class="w-full h-full">
+                    <rect width="360" height="190" rx="12" fill="#064e3b"/>
+                    <!-- 左側：完整原始雨林 -->
+                    <rect x="12" y="15" width="155" height="160" rx="10" fill="#065f46" stroke="#34d399" stroke-width="1.5"/>
+                    <text x="89" y="34" fill="#a7f3d0" font-size="11" font-weight="bold" text-anchor="middle">完整雨林生態系統</text>
+                    <circle cx="55" cy="85" r="24" fill="#009B3A"/><circle cx="95" cy="78" r="28" fill="#10b981"/><circle cx="128" cy="88" r="22" fill="#059669"/>
+                    <rect x="52" y="105" width="6" height="35" fill="#78350f"/><rect x="92" y="102" width="6" height="38" fill="#78350f"/>
+                    <text x="89" y="154" fill="#ecfdf5" font-size="9.5" text-anchor="middle">涵養水源・吸收CO₂・生物多樣</text>
+                    <!-- 右側：砍伐焚林後 -->
+                    <rect x="193" y="15" width="155" height="160" rx="10" fill="#451a03" stroke="#f87171" stroke-width="1.5"/>
+                    <text x="270" y="34" fill="#fca5a5" font-size="11" font-weight="bold" text-anchor="middle">大規模砍伐與焚林後</text>
+                    <rect x="225" y="118" width="10" height="18" fill="#92400e"/>
+                    <rect x="265" y="120" width="10" height="16" fill="#92400e"/>
+                    <text x="270" y="78" fill="#FEDD00" font-size="11" font-weight="bold" text-anchor="middle">🔥 碳排放激增・暴雨沖刷</text>
+                    <text x="270" y="100" fill="#fecaca" font-size="10" text-anchor="middle">紅壤貧瘠化・物種棲地破碎</text>
+                    <text x="270" y="154" fill="#fca5a5" font-size="9.5" text-anchor="middle">全球暖化加劇・水土流失</text>
+                </svg>
+            `,
+            // 3. 巴西農業、礦產與清潔能源系統圖（關卡3）
+            sugarcane_ethanol: `
+                <svg viewBox="0 0 360 190" class="w-full h-full">
+                    <rect width="360" height="190" rx="12" fill="#1e293b"/>
+                    <rect x="25" y="45" width="75" height="95" rx="10" fill="#006B27" stroke="#34d399" stroke-width="2"/>
+                    <line x1="45" y1="130" x2="45" y2="60" stroke="#a3e635" stroke-width="5"/>
+                    <line x1="62" y1="130" x2="62" y2="55" stroke="#bef264" stroke-width="5"/>
+                    <line x1="79" y1="130" x2="79" y2="62" stroke="#a3e635" stroke-width="5"/>
+                    <text x="62" y="158" fill="#bef264" font-size="10.5" font-weight="bold" text-anchor="middle">熱帶甘蔗種植</text>
+                    <text x="122" y="98" fill="#FEDD00" font-size="20" font-weight="black">➔</text>
+                    <rect x="145" y="55" width="70" height="85" rx="10" fill="#002776" stroke="#38bdf8" stroke-width="2"/>
+                    <text x="180" y="95" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">發酵蒸餾</text>
+                    <text x="180" y="113" fill="#bae6fd" font-size="10" text-anchor="middle">生質燃料</text>
+                    <text x="180" y="158" fill="#7dd3fc" font-size="10.5" font-weight="bold" text-anchor="middle">替代化石石油</text>
+                    <text x="236" y="98" fill="#FEDD00" font-size="20" font-weight="black">➔</text>
+                    <rect x="260" y="45" width="75" height="95" rx="10" fill="#78350f" stroke="#FEDD00" stroke-width="2"/>
+                    <text x="297" y="92" fill="#FEDD00" font-size="22" text-anchor="middle">⛽🚗</text>
+                    <text x="297" y="120" fill="#fef3c7" font-size="10" font-weight="bold" text-anchor="middle">可再生清潔能源</text>
+                    <text x="297" y="158" fill="#FEDD00" font-size="10.5" font-weight="bold" text-anchor="middle">降低碳排放</text>
+                </svg>
+            `,
+            // 4. 巴西人口與城市分布核心-邊緣圖（關卡4）
+            population_distribution: `
+                <svg viewBox="0 0 360 190" class="w-full h-full">
+                    <rect width="360" height="190" rx="12" fill="#0f172a"/>
+                    <rect x="15" y="20" width="150" height="150" rx="10" fill="#006B27" stroke="#34d399" stroke-width="1.5"/>
+                    <text x="90" y="42" fill="#a7f3d0" font-size="11" font-weight="bold" text-anchor="middle">北部亞馬遜平原</text>
+                    <text x="90" y="75" fill="#ecfdf5" font-size="12" font-weight="bold" text-anchor="middle">面積約佔 1/3</text>
+                    <text x="90" y="100" fill="#FEDD00" font-size="14" font-weight="black" text-anchor="middle">人口極稀疏</text>
+                    <text x="90" y="128" fill="#d1fae5" font-size="10" text-anchor="middle">原因：氣候過於濕熱</text>
+                    <text x="90" y="144" fill="#d1fae5" font-size="10" text-anchor="middle">原始雨林密布、開發晚</text>
+
+                    <rect x="195" y="20" width="150" height="150" rx="10" fill="#002776" stroke="#FEDD00" stroke-width="1.5"/>
+                    <text x="270" y="42" fill="#bae6fd" font-size="11" font-weight="bold" text-anchor="middle">東南沿海地帶</text>
+                    <text x="270" y="75" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">面積僅約 1/10</text>
+                    <text x="270" y="100" fill="#FEDD00" font-size="14" font-weight="black" text-anchor="middle">集中約 90% 人口</text>
+                    <text x="270" y="128" fill="#e0f2fe" font-size="10" text-anchor="middle">原因：氣候較溫和濕潤</text>
+                    <text x="270" y="144" fill="#e0f2fe" font-size="10" text-anchor="middle">海運便利、殖民開發最早</text>
+                </svg>
+            `,
+            // 5. 巴西傳統戰舞與多元文化融合圖（關卡5）
+            capoeira_culture: `
+                <svg viewBox="0 0 360 190" class="w-full h-full">
+                    <rect width="360" height="190" rx="12" fill="#002776"/>
+                    <circle cx="65" cy="40" r="24" fill="#FEDD00" opacity="0.25"/>
+                    <circle cx="295" cy="45" r="28" fill="#009B3A" opacity="0.35"/>
+                    <path d="M90,150 Q75,90 100,40" fill="none" stroke="#FEDD00" stroke-width="4"/>
+                    <line x1="90" y1="150" x2="100" y2="40" stroke="#fef08a" stroke-width="1.5"/>
+                    <circle cx="88" cy="125" r="12" fill="#d97706"/>
+                    <text x="92" y="172" fill="#FEDD00" font-size="10" font-weight="bold" text-anchor="middle">非洲傳統弓弦樂器伴奏</text>
+                    <circle cx="225" cy="125" r="11" fill="#34d399"/>
+                    <line x1="225" y1="114" x2="225" y2="75" stroke="#34d399" stroke-width="7" stroke-linecap="round"/>
+                    <line x1="225" y1="75" x2="190" y2="45" stroke="#34d399" stroke-width="6" stroke-linecap="round"/>
+                    <line x1="225" y1="75" x2="265" y2="55" stroke="#34d399" stroke-width="6" stroke-linecap="round"/>
+                    <line x1="225" y1="110" x2="205" y2="152" stroke="#34d399" stroke-width="5" stroke-linecap="round"/>
+                    <text x="230" y="172" fill="#a7f3d0" font-size="10" font-weight="bold" text-anchor="middle">融合武術、舞蹈與音樂</text>
+                </svg>
+            `
+        };
+
+        /**
+         * 權威參考資料與官方網址清單（用於專題報告展示與學術核實）
+         */
+        const REFERENCE_SOURCES = [
+            {
+                org: "巴西地理與統計局 (IBGE)",
+                topic: "巴西人口分布、城鎮化率、地形區面積及巴西利亞遷都統計數據",
+                url: "https://www.ibge.gov.br/en/home-eng.html"
+            },
+            {
+                org: "巴西國家太空研究院 (INPE - PRODES / DETER)",
+                topic: "亞馬遜雨林森林砍伐衛星監測數據、森林火災與生態保護區評估",
+                url: "https://www.gov.br/inpe/pt-br"
+            },
+            {
+                org: "世界自然基金會 (WWF - Amazon)",
+                topic: "亞馬遜雨林「地球之肺」功能、美洲豹與粉紅河豚保育及永續林業",
+                url: "https://www.worldwildlife.org/places/amazon"
+            },
+            {
+                org: "聯合國教科文組織 (UNESCO World Heritage)",
+                topic: "巴西利亞現代主義城市規劃、潘塔納爾濕地與卡波耶拉非物質文化遺產",
+                url: "https://whc.unesco.org/en/statesparties/br"
+            },
+            {
+                org: "聯合國糧食及農業組織 (FAO)",
+                topic: "巴西咖啡、甘蔗、大豆與畜牧業產量及全球糧食供應鏈數據",
+                url: "https://www.fao.org/countryprofiles/index/en/?iso3=BRA"
+            },
+            {
+                org: "國家地理學會 (National Geographic - Brazil)",
+                topic: "亞馬遜河水系水文特徵、巴西高原熱帶草原氣候與生物多樣性",
+                url: "https://education.nationalgeographic.org/resource/amazon-river/"
+            },
+            {
+                org: "國際足聯官方檔案館 (FIFA - Brazil)",
+                topic: "巴西五奪世界盃歷史與足球文化在東南沿海城市群的發展脈絡",
+                url: "https://www.fifa.com/fifaplus/en/member-associations/brazil"
+            }
+        ];
+
+        /**
+         * 五大關卡與 25 道初三地理題庫（強化自然與人文地理因果關係、環境保育情境任務與資料來源）
+         */
+        const GAME_DATA = [
+            {
+                id: 0,
+                title: "巴西地理探索",
+                subtitle: "地形、氣候、水文與遷都的空間因果鏈",
+                themeSub: "探索巴西國土輪廓、兩大地形區、氣候分帶與遷都巴西利亞的地理智慧",
+                icon: "fa-compass",
+                color: "from-[#009B3A] to-[#006B27]",
+                badgeColor: "bg-emerald-100 text-[#006B27]",
+                puzzle: {
+                    name: "拼圖 I：翡翠羅盤",
+                    shortName: "翡翠羅盤",
+                    icon: "fa-compass",
+                    color: "#009B3A",
+                    desc: "掌握巴西緯度、地形與氣候的因果邏輯，指引正確的區域開發方向。"
+                },
+                questions: [
+                    {
+                        type: "choice",
+                        typeLabel: "選擇題",
+                        category: "自然地理",
+                        nexus: "緯度位置 ➔ 熱帶氣候主導",
+                        q: "赤道穿過巴西北部，南回歸線穿過巴西南部，這種獨特的「緯度位置」直接決定了巴西哪一項最顯著的自然地理特徵？",
+                        options: [
+                            "絕大部分國土位於熱帶，全年熱量充足，無寒帶氣候",
+                            "全國大部分地區冬季漫長寒冷，常年被冰雪覆蓋",
+                            "境內溫帶海洋性氣候分布最廣，全年溫和濕潤",
+                            "深受北極圈冷空氣影響，夏季短促涼爽"
+                        ],
+                        answer: 0,
+                        explanation: "緯度決定熱量帶。巴西約 90% 以上的領土介於赤道（0°）與南回歸線（23.5°S）之間，因此是世界上熱帶面積最廣大的國家，為熱帶雨林與熱帶經濟作物提供了充足熱量。",
+                        source: "巴西地理與統計局 (IBGE) & 國家地理學會 (National Geographic)"
+                    },
+                    {
+                        type: "visual",
+                        typeLabel: "圖片辨認",
+                        category: "自然地理",
+                        nexus: "地形結構 ➔ 河流流向與水力資源",
+                        svgKey: "brazil_relief",
+                        q: "觀察這張巴西地形剖面示意圖，巴西「南部為巴西高原、北部為亞馬遜平原、西部為安第斯山脈」的地勢格局，如何影響境內河流的流向與水能開發？",
+                        options: [
+                            "亞馬遜河自西向東流入大西洋；高原邊緣河流落差大，水力資源極豐富",
+                            "所有河流都向西翻越安第斯山脈流入太平洋",
+                            "平原地區水流極度湍急，適合興建大型高壩水電站",
+                            "巴西高原終年無雨，河流全部為季節性內流河"
+                        ],
+                        answer: 0,
+                        explanation: "地形決定河流流向與流速：西高東低的地勢使亞馬遜河自西向東注入大西洋；而南部巴西高原向平原過渡的邊緣地帶地勢落差大、水量豐沛，蘊藏豐富水能（如世界著名的伊泰普水電站）。",
+                        source: "國家地理學會 (National Geographic - Amazon & Brazilian Highlands)"
+                    },
+                    {
+                        type: "map",
+                        typeLabel: "地圖定位",
+                        category: "人文地理",
+                        nexus: "地形氣候 ➔ 內陸新都選址",
+                        q: "1960年巴西將首都遷往內陸的「巴西利亞」。該市雖位於熱帶緯度，但因坐落在海拔約1000公尺的高原上而四季如春。請在地圖上點擊「巴西利亞」的位置！",
+                        pins: [
+                            { id: "A", x: 242, y: 95, label: "亞馬遜河出海口" },
+                            { id: "B", x: 238, y: 215, label: "巴西高原中部內陸" },
+                            { id: "C", x: 288, y: 268, label: "東南沿海舊都里約" },
+                            { id: "D", x: 120, y: 135, label: "亞馬遜低地雨林腹地" }
+                        ],
+                        answerPin: "B",
+                        explanation: "標記 B 位於巴西高原中部（海拔約 1,100 公尺）。根據「海拔每升高100公尺氣溫下降約0.6°C」的垂直遞減規律，巴西利亞氣候涼爽宜人，克服了低緯度濕熱缺點，並帶動內陸開發。",
+                        source: "聯合國教科文組織 (UNESCO - Brasília World Heritage)"
+                    },
+                    {
+                        type: "matching",
+                        typeLabel: "配對題",
+                        category: "自然地理",
+                        nexus: "自然要素交互作用 ➔ 地形・氣候・水文",
+                        q: "請將巴西的自然地理要素與其產生的直接地理結果進行正確配對：",
+                        pairs: [
+                            { left: "北、西、南三面高且向東敞開", right: "利於大西洋濕潤信風深入內陸，形成巨量降水" },
+                            { left: "亞馬遜平原熱帶雨林氣候", right: "全年高溫多雨，造就世界水量最大的亞馬遜河" },
+                            { left: "巴西高原熱帶草原氣候", right: "乾濕季分明，雨季草木茂盛、旱季草木枯黃" }
+                        ],
+                        explanation: "亞馬遜盆地向大西洋敞開的地形，讓東北與東南信風把海量水氣源源不斷送入內陸，配合赤道低壓帶上升氣流，造就了世界第一大河亞馬遜河。",
+                        source: "國家地理學會 (National Geographic) & IBGE 自然地理資料庫"
+                    },
+                    {
+                        type: "scenario",
+                        typeLabel: "情境任務",
+                        category: "人文地理",
+                        nexus: "自然資源分布 ➔ 綠色能源可持續規劃",
+                        scenario: "【國家能源規劃師任務】巴西石油儲量相對有限，但境內河流落差大、水能資源居世界前列，同時熱帶氣候盛產甘蔗。面對工業化帶來的能源需求激增，國家必須制定兼顧減碳與能源安全的長期戰略。",
+                        q: "結合巴西的自然地理優勢，下列哪一項能源組合最符合「可持續發展」原則？",
+                        options: [
+                            "大力開發高原邊緣水力發電，並利用甘蔗提煉生物乙醇作為汽車清潔燃料",
+                            "大規模砍伐亞馬遜雨林樹木作為火力發電廠燃料",
+                            "完全依賴高價進口煤炭與石油，放棄本土再生能源",
+                            "在亞馬遜平原平坦沼澤區興建大量高落差水壩"
+                        ],
+                        answer: 0,
+                        explanation: "巴西水力發電佔全國電力供應超過 60%，加上全球領先的甘蔗生物乙醇（Bioethanol）產業，使巴西成為全球清潔能源比例最高的國家之一，充分體現「因地制宜」的地理智慧。",
+                        source: "國際能源署 (IEA - Brazil Energy Profile) & FAO"
+                    }
+                ]
+            },
+            {
+                id: 1,
+                title: "亞馬遜雨林探險",
+                subtitle: "地球之肺、雨林砍伐後果與動物保育行動",
+                themeSub: "深入世界最大熱帶雨林，守護巨嘴鳥、美洲豹與地球碳氧平衡",
+                icon: "fa-tree",
+                color: "from-[#006B27] to-emerald-900",
+                badgeColor: "bg-green-100 text-[#006B27]",
+                puzzle: {
+                    name: "拼圖 II：亞馬遜之淚",
+                    shortName: "亞馬遜之淚",
+                    icon: "fa-droplet",
+                    color: "#059669",
+                    desc: "守護地球之肺的水循環與生物多樣性，見證人與自然和諧共生的決心。"
+                },
+                questions: [
+                    {
+                        type: "choice",
+                        typeLabel: "選擇題",
+                        category: "自然地理",
+                        nexus: "雨林植被 ➔ 全球氣候與水循環調節",
+                        q: "亞馬遜熱帶雨林被稱為「地球之肺」與「世界生物基因庫」。如果雨林面積持續大幅縮減，對全球自然環境最直接的衝擊是什麼？",
+                        options: [
+                            "大氣中二氧化碳濃度上升加劇全球暖化，且全球水循環與生物多樣性遭嚴重破壞",
+                            "全球海平面將迅速下降，各地沙漠面積大幅縮小",
+                            "南美洲氣溫急劇下降，進入新一輪冰河時期",
+                            "大西洋海水鹽度大幅降低，全球漁獲量暴增"
+                        ],
+                        answer: 0,
+                        explanation: "亞馬遜雨林儲存了超過 1,000 億噸碳，並透過蒸騰作用向大氣輸送巨量水氣（空中河流）。一旦遭大規模砍伐，不僅釋出溫室氣體加劇全球氣候變遷，更會導致無數珍稀物種滅絕。",
+                        source: "世界自然基金會 (WWF - Amazon) & 巴西國家太空研究院 (INPE)"
+                    },
+                    {
+                        type: "visual",
+                        typeLabel: "圖片辨認",
+                        category: "自然地理",
+                        nexus: "雨林砍伐 ➔ 土壤退化與水土流失",
+                        svgKey: "rainforest_deforestation",
+                        q: "觀察這張「原始雨林 vs. 砍伐焚林後」對比圖，為什麼熱帶雨林一旦被砍伐開墾為農田，短短幾年內土壤就會變得極度貧瘠、無法耕作？",
+                        options: [
+                            "雨林養分主要儲存在植物體內，失去植被保護後，赤道暴雨會迅速沖刷淋溶表土養分",
+                            "因為砍伐後當地氣溫降到零度以下，土壤永久凍結",
+                            "因為亞馬遜平原長年乾旱無雨，農作物全部枯死",
+                            "因為當地土壤原本就是純石英砂，完全不含任何水分"
+                        ],
+                        answer: 0,
+                        explanation: "熱帶雨林高溫多雨，生物循環極快，絕大部分養分集中在茂密的樹木中而非土壤裡。砍伐後失去樹冠遮蔽，每日傾盆的對流雨直接沖刷紅壤，造成嚴重水土流失與土地退化。",
+                        source: "國家地理學會 (National Geographic - Deforestation) & WWF"
+                    },
+                    {
+                        type: "map",
+                        typeLabel: "地圖定位",
+                        category: "自然地理",
+                        nexus: "氣候與地形匯聚 ➔ 世界最大河口生態系",
+                        q: "亞馬遜河匯集超過一千條支流，在赤道附近注入大西洋，河口淡水量極大，甚至使大西洋外海數百公里內變成淡水區（淡水海）。請在地圖上點擊「亞馬遜河出海口」！",
+                        pins: [
+                            { id: "A", x: 242, y: 95, label: "赤道附近亞馬遜河入海口" },
+                            { id: "B", x: 335, y: 155, label: "巴西高原東部海岸" },
+                            { id: "C", x: 288, y: 268, label: "東南沿海里約海灣" },
+                            { id: "D", x: 215, y: 342, label: "最南端溫帶海岸" }
+                        ],
+                        answerPin: "A",
+                        explanation: "標記 A 位於巴西北部赤道穿過的海岸，是亞馬遜河入海口。其每秒平均流量高達 20 多萬立方公尺（約佔全球河流入海總水量的 20%），孕育了獨特的河口紅樹林與亞馬遜海牛棲地。",
+                        source: "國家地理學會 (National Geographic - Amazon River)"
+                    },
+                    {
+                        type: "matching",
+                        typeLabel: "配對題",
+                        category: "自然地理",
+                        nexus: "生態鏈破壞 ➔ 珍稀動物瀕危危機",
+                        q: "雨林砍伐與人類活動正威脅亞馬遜珍稀動物的生存。請將下列巴西代表性動物與其面臨的生態威脅進行正確配對：",
+                        pairs: [
+                            { left: "美洲豹 (Jaguar)", right: "森林砍伐與公路切割導致大型領地破碎化、獵物減少" },
+                            { left: "亞馬遜粉紅河豚", right: "非法採金的水銀污染與水壩建設阻斷河流洄游通道" },
+                            { left: "巨嘴鳥與金剛鸚鵡", right: "高大古樹遭盜伐失去樹洞巢穴，以及非法寵物走私" }
+                        ],
+                        explanation: "保護動物必須從保護「棲息地完整性」著手：大型貓科動物需要連貫的森林廊道，淡水豚類則依賴潔淨且暢通的河流水系。",
+                        source: "世界自然基金會 (WWF - Amazon Wildlife Conservation)"
+                    },
+                    {
+                        type: "scenario",
+                        typeLabel: "情境任務",
+                        category: "人文地理",
+                        nexus: "雨林保育與動物保護 ➔ 科技監測與生態廊道",
+                        scenario: "【亞馬遜生態保育官任務】巴西國家太空研究院（INPE）衛星系統剛發出警報：在兩座國家公園之間的森林地帶出現非法伐木與修路跡象，這將切斷「美洲豹」的遷徙通道，並使泥沙流入「亞馬遜粉紅河豚」的棲息支流。",
+                        q: "作為保育行動指揮官，你應該採取哪一套最科學、可持續的應對方案？",
+                        options: [
+                            "立即派員依法取締非法伐木，並設立「生態廊道」連接兩座保護區，同時培訓當地居民擔任生態巡護員與自然導覽員",
+                            "放任業者把中間的森林砍光改建大型高速公路，把動物抓進城市動物園即可",
+                            "在河流中投放大量化學藥劑驅趕所有魚類與河豚",
+                            "允許業者先砍伐一半雨林，等 100 年後再重新種植"
+                        ],
+                        answer: 0,
+                        explanation: "建立「生態廊道」（Wildlife Corridor）能解決棲地破碎化問題，讓美洲豹等物種自由遷徙繁衍；結合衛星即時監測（INPE DETER 系統）與社區參與，是現代環境保育的核心策略。",
+                        source: "巴西國家太空研究院 (INPE - DETER 衛星預警系統) & WWF"
+                    }
+                ]
+            },
+            {
+                id: 2,
+                title: "巴西美食之旅",
+                subtitle: "氣候地形對農業、畜牧與糧食永續的影響",
+                themeSub: "品味香濃巴西咖啡與烤肉，解碼自然條件與熱帶農業的深度連結",
+                icon: "fa-utensils",
+                color: "from-amber-500 to-orange-700",
+                badgeColor: "bg-amber-100 text-amber-800",
+                puzzle: {
+                    name: "拼圖 III：黃金咖啡豆",
+                    shortName: "黃金咖啡豆",
+                    icon: "fa-seedling",
+                    color: "#D97706",
+                    desc: "見證光熱水土如何孕育世界第一的咖啡與甘蔗王國，並思考農業與雨林的平衡。"
+                },
+                questions: [
+                    {
+                        type: "choice",
+                        typeLabel: "選擇題",
+                        category: "人文地理",
+                        nexus: "氣候與地形 ➔ 農業地域專業化分布",
+                        q: "巴西是全球最大的「咖啡」與「甘蔗」生產國，但兩者的主要種植區有所不同：咖啡集中於巴西高原東南部，甘蔗則集中於東北部沿海。這體現了哪一地理原則？",
+                        options: [
+                            "因地制宜發展農業：高原東南部溫熱排水佳適合咖啡，東北部沿海更濕熱適合甘蔗",
+                            "巴西農民完全不考慮氣候與土壤，隨意在任何地方種植",
+                            "巴西高原東南部終年積雪，只適合耐寒作物",
+                            "東北部沿海是沙漠氣候，全靠海水直接灌溉甘蔗"
+                        ],
+                        answer: 0,
+                        explanation: "農業生產高度依賴自然條件：咖啡怕霜凍也怕積水，最適合海拔 500-1000 公尺、排水良好的巴西高原東南部；甘蔗則喜高溫多雨，東北部沿海濕熱平原最為理想。",
+                        source: "聯合國糧食及農業組織 (FAO - Brazil Crop Profile)"
+                    },
+                    {
+                        type: "visual",
+                        typeLabel: "圖片辨認",
+                        category: "人文地理",
+                        nexus: "熱帶農業優勢 ➔ 再生能源與減碳循環",
+                        svgKey: "sugarcane_ethanol",
+                        q: "觀察這張巴西能源循環示意圖，巴西利用「甘蔗」提煉生物乙醇替代汽油，這對該國的「自然資源安全」與「環境保護」帶來什麼雙重效益？",
+                        options: [
+                            "既減少對進口化石石油的依賴，又能降低汽車尾氣的淨碳排放量",
+                            "能讓巴西完全不需要種植任何糧食作物",
+                            "使亞馬遜河水位上升並增加煤炭儲量",
+                            "能將所有甘蔗渣直接轉化為鐵礦石"
+                        ],
+                        answer: 0,
+                        explanation: "甘蔗在生長過程中吸收二氧化碳，製成生物乙醇燃燒時實現近似「碳中和」循環，同時保障了巴西的能源獨立，是農業資源工業化轉型的典範。",
+                        source: "聯合國糧食及農業組織 (FAO) & 巴西甘蔗產業聯盟 (UNICA)"
+                    },
+                    {
+                        type: "map",
+                        typeLabel: "地圖定位",
+                        category: "人文地理",
+                        nexus: "溫帶草原氣候 ➔ 大牧場放牧業與烤肉文化",
+                        q: "享譽世界的「巴西烤肉」（Churrasco）源於巴西南部牛仔的傳統飲食，因為當地擁有廣闊的溫帶/亞熱帶草原，牧草茂盛。請在地圖上點擊「南部草原畜牧區」！",
+                        pins: [
+                            { id: "A", x: 120, y: 125, label: "北部赤道雨林區" },
+                            { id: "B", x: 325, y: 145, label: "東北部甘蔗種植帶" },
+                            { id: "C", x: 245, y: 210, label: "中部高原首都區" },
+                            { id: "D", x: 215, y: 325, label: "南部溫帶/亞熱帶草原區" }
+                        ],
+                        answerPin: "D",
+                        explanation: "標記 D 位於巴西最南端（南里奧格蘭德州一帶），氣候較溫和、草場遼闊，大牧場放牧業發達，優質牛肉供應充足，孕育出地道的巴西烤肉飲食文化。",
+                        source: "巴西地理與統計局 (IBGE - Livestock Production) & FAO"
+                    },
+                    {
+                        type: "matching",
+                        typeLabel: "配對題",
+                        category: "人文地理",
+                        nexus: "自然資源・歷史移民 ➔ 特色美食與出口經濟",
+                        q: "請將巴西代表性的食物或農礦資源與其背後的地理成因進行正確配對：",
+                        pairs: [
+                            { left: "巴西莓 (Açaí) 能量碗", right: "採摘自亞馬遜雨林棕櫚樹，為雨林可持續採集經濟" },
+                            { left: "巴西黑豆飯 (Feijoada)", right: "殖民時期非洲黑奴飲食智慧與南美黑豆結合的國菜" },
+                            { left: "大豆與鐵礦石出口", right: "依託高原廣闊耕地與豐富礦藏，為重要外匯來源" }
+                        ],
+                        explanation: "飲食與物產是地理環境的縮影：亞馬遜莓果體現雨林永續採集，黑豆飯反映多元人口歷史，大豆與鐵礦則展現巴西高原的自然資源稟賦。",
+                        source: "聯合國糧食及農業組織 (FAO) & 巴西文化部資料"
+                    },
+                    {
+                        type: "scenario",
+                        typeLabel: "情境任務",
+                        category: "人文地理",
+                        nexus: "農業擴張 vs. 雨林保護 ➔ 零毀林永續農業",
+                        scenario: "【永續農業顧問任務】近年國際市場對大豆與牛肉的需求大增，部分農場主打算砍伐亞馬遜雨林邊緣的森林來擴大牧場與大豆田，這已引發國際環保組織與消費者的強烈抵制。",
+                        q: "為了既能增加農民收入，又不砍伐一棵雨林樹木，你會建議採取哪一項可持續農業方案？",
+                        options: [
+                            "推行「農牧林複合系統」（ILPF），改良現有退化牧場提高單位產量，並簽署「零毀林大豆與牛肉認證協議」",
+                            "繼續秘密焚燒雨林開闢新牧場，並隱瞞產品產地來源",
+                            "將所有咖啡園全部鏟平改種單一品種的大豆",
+                            "禁止巴西出口任何農產品，讓農民全部失業"
+                        ],
+                        answer: 0,
+                        explanation: "巴西擁有大量因粗放放牧而退化的草地。透過「農牧林複合系統」（Crop-Livestock-Forest Integration）改良現有土地生產力並落實「亞馬遜大豆禁令」（Soy Moratorium），能在零毀林前提下實現農業增產。",
+                        source: "世界自然基金會 (WWF - Sustainable Agriculture) & FAO"
+                    }
+                ]
+            },
+            {
+                id: 3,
+                title: "足球王國挑戰",
+                subtitle: "人口分布規律、經濟核心區與過度城鎮化挑戰",
+                themeSub: "從馬拉卡納球場看巴西90%人口集聚東南沿海的地理原因與城市問題",
+                icon: "fa-futbol",
+                color: "from-[#002776] to-sky-700",
+                badgeColor: "bg-sky-100 text-[#002776]",
+                puzzle: {
+                    name: "拼圖 IV：榮耀金靴",
+                    shortName: "榮耀金靴",
+                    icon: "fa-trophy",
+                    color: "#002776",
+                    desc: "解讀人口分布、工業化與城市化背後的地理密碼，思考宜居城市的未來。"
+                },
+                questions: [
+                    {
+                        type: "choice",
+                        typeLabel: "選擇題",
+                        category: "人文地理",
+                        nexus: "氣候・交通・歷史 ➔ 人口與足球產業高度集聚",
+                        q: "巴西頂級足球俱樂部（如法林明高、山度士、聖保羅隊）幾乎全部分布在「東南沿海地區」。下列哪一組因素共同促成了該區成為巴西的人口與經濟心臟？",
+                        options: [
+                            "氣候較亞馬遜平原溫和濕潤、海岸線曲折多良港、歐洲殖民開發最早且工商業發達",
+                            "地處赤道正下方、終年高溫多雨、原始森林密布",
+                            "位於內陸高原深處、遠離海洋、完全沒有現代化交通",
+                            "擁有全國最多的冰川與高山滑雪場"
+                        ],
+                        answer: 0,
+                        explanation: "人口分布受自然與社會經濟雙重影響：東南沿海受海洋調節氣候較舒適，擁有里約、桑托斯等天然良港，且最早開發咖啡種植與工業，吸引全國約 90% 人口集聚。",
+                        source: "巴西地理與統計局 (IBGE - Demographic Census)"
+                    },
+                    {
+                        type: "visual",
+                        typeLabel: "圖片辨認",
+                        category: "人文地理",
+                        nexus: "自然環境差異 ➔ 人口空間分布極度不均",
+                        svgKey: "population_distribution",
+                        q: "觀察這張「北部亞馬遜平原 vs. 東南沿海」對比圖，下列關於巴西人口分布與自然環境關係的推論，何者最正確？",
+                        options: [
+                            "氣候過度濕熱的雨林區環境承載力低、人口稀疏；氣候適宜且海運便利的東南沿海人口極稠密",
+                            "巴西人口均勻分布在全國每一個角落",
+                            "亞馬遜平原因為沒有河流，所以沒有人居住",
+                            "東南沿海因為面積佔全國 90%，所以人口最多"
+                        ],
+                        answer: 0,
+                        explanation: "人口分布與地理環境密切相關。北部亞馬遜平原雖佔國土 1/3，但終年濕熱、蚊蟲疾病多且交通不便，人口稀少；東南沿海僅佔國土約 1/10，卻集中了近九成人口。",
+                        source: "巴西地理與統計局 (IBGE) & 聯合國人口基金 (UNFPA)"
+                    },
+                    {
+                        type: "map",
+                        typeLabel: "地圖定位",
+                        category: "人文地理",
+                        nexus: "礦產資源與港口結合 ➔ 南美第一大工業金融中心",
+                        q: "「聖保羅」（São Paulo）憑藉鄰近咖啡產區、豐富水電與鐵礦資源以及桑托斯外港，發展成南半球最大的工業與金融中心。請在地圖上點擊「聖保羅」的位置！",
+                        pins: [
+                            { id: "A", x: 125, y: 130, label: "亞馬遜雨林中心瑪瑙斯" },
+                            { id: "B", x: 240, y: 210, label: "中部高原首都巴西利亞" },
+                            { id: "C", x: 272, y: 276, label: "東南沿海第一大經濟中心" },
+                            { id: "D", x: 325, y: 150, label: "東北部沿海港口薩爾瓦多" }
+                        ],
+                        answerPin: "C",
+                        explanation: "標記 C 位於南回歸線附近的東南沿海地帶，即聖保羅。巴西最大規模的汽車製造、鋼鐵、石化與金融業皆高度集中於聖保羅—里約熱內盧城市群。",
+                        source: "巴西地理與統計局 (IBGE - GDP & Urbanization)"
+                    },
+                    {
+                        type: "matching",
+                        typeLabel: "配對題",
+                        category: "人文地理",
+                        nexus: "資源與區位條件 ➔ 三大核心城市職能分工",
+                        q: "請將巴西的三座代表性城市與其形成發展的地理區位條件進行正確配對：",
+                        pairs: [
+                            { left: "聖保羅 (São Paulo)", right: "依託咖啡貿易資本、豐富水電與港口發展成工業金融心臟" },
+                            { left: "里約熱內盧 (Rio)", right: "依山傍海的天然深水良港，為歷史舊都與國際旅遊文化中心" },
+                            { left: "巴西利亞 (Brasília)", right: "為平衡區域發展與開發內陸，在高原中部新建的行政首都" }
+                        ],
+                        explanation: "三座城市各自承擔經濟（聖保羅）、文化港口（里約）與政治行政（巴西利亞）的核心職能，構成巴西的國家骨架。",
+                        source: "聯合國教科文組織 (UNESCO) & IBGE"
+                    },
+                    {
+                        type: "scenario",
+                        typeLabel: "情境任務",
+                        category: "人文地理",
+                        nexus: "過度城鎮化 ➔ 貧民窟改造與可持續城市治理",
+                        scenario: "【可持續城市規劃師任務】巴西城鎮化率超過 86%，但大量農村人口過度湧入里約熱內盧與聖保羅，遠超工業就業與住房供給能力，導致陡峭山坡上出現缺乏排污與綠地的「貧民窟」（Favela），暴雨時更易發生山泥傾瀉。",
+                        q: "參考巴西環保模範城市「庫里奇巴」（Curitiba）的成功經驗，下列哪一項措施最能改善巴西的大城市病並推動永續發展？",
+                        options: [
+                            "建設高效率快速公交系統（BRT）、完善貧民窟水電排污與山坡綠化防灾，並鼓勵中小城市發展分流人口",
+                            "直接用推土機拆除所有貧民窟，讓數百萬居民無家可歸",
+                            "砍光城市周邊所有公園綠地來興建高耗能重工廠",
+                            "禁止任何農村居民接受教育與醫療服務"
+                        ],
+                        answer: 0,
+                        explanation: "巴西南部城市庫里奇巴首創世界聞名的「快速公交系統（BRT）」與「垃圾換食物」生態計畫，證明發展中國家透過科學規劃與公共交通優先，能有效緩解過度城鎮化帶來的環境與社會壓力。",
+                        source: "聯合國人居署 (UN-Habitat - Curitiba Sustainable City)"
+                    }
+                ]
+            },
+            {
+                id: 4,
+                title: "巴西文化嘉年華",
+                subtitle: "殖民歷史、多元民族融合與原住民生態智慧",
+                themeSub: "在森巴鼓聲與羽毛面具中，探索歷史地理與原住民守護雨林的永續力量",
+                icon: "fa-masks-theater",
+                color: "from-purple-600 to-pink-700",
+                badgeColor: "bg-purple-100 text-purple-800",
+                puzzle: {
+                    name: "拼圖 V：嘉年華面具",
+                    shortName: "嘉年華面具",
+                    icon: "fa-masks-theater",
+                    color: "#9333EA",
+                    desc: "見證歐洲、非洲與印第安文明的璀璨交融，守護多元文化與地球家園。"
+                },
+                questions: [
+                    {
+                        type: "choice",
+                        typeLabel: "選擇題",
+                        category: "人文地理",
+                        nexus: "大航海時代條約 ➔ 語言與宗教空間格局",
+                        q: "南美洲幾乎所有國家都說西班牙語，唯獨巴西以「葡萄牙語」為官方語言。這項人文地理現象的歷史根源是什麼？",
+                        options: [
+                            "1494年《托德西里亞斯條約》將南美東部劃歸葡萄牙勢力範圍，使其成為葡萄牙殖民地",
+                            "巴西與葡萄牙之間有陸橋直接相連，兩國自古屬於同一大陸",
+                            "亞馬遜印第安原住民自古以來就使用葡萄牙語",
+                            "巴西位於歐洲西部，是葡萄牙的海外省"
+                        ],
+                        answer: 0,
+                        explanation: "地理歷史深刻塑造人文景觀：15世紀末教宗調停簽署《托德西里亞斯條約》，使巴西成為葡萄牙在美洲唯一的殖民地，奠定了葡萄牙語與天主教的文化底色。",
+                        source: "大英百科全書 (Encyclopædia Britannica - Treaty of Tordesillas)"
+                    },
+                    {
+                        type: "visual",
+                        typeLabel: "圖片辨認",
+                        category: "人文地理",
+                        nexus: "人口遷移與文化融合 ➔ 非物質文化遺產",
+                        svgKey: "capoeira_culture",
+                        q: "觀察這張文化插畫，融合非洲傳統樂器伴奏、舞蹈步伐與格鬥技巧的「卡波耶拉」（Capoeira，巴西戰舞），已被列入聯合國人類非物質文化遺產。它見證了哪一段地理歷史？",
+                        options: [
+                            "殖民時期非洲黑奴被販運至巴西甘蔗園，為掩護自衛訓練而將武術融入音樂舞蹈",
+                            "葡萄牙貴族在宮廷中發明的古典芭蕾舞",
+                            "南極探險隊在冰原上發明的保暖體操",
+                            "現代巴西足球員在世界盃決賽中發明的慶祝動作"
+                        ],
+                        answer: 0,
+                        explanation: "文化傳播與創新是人文地理的重要課題：非洲移民在艱苦環境中保留母國節奏，並與巴西本土元素結合，創造出獨一無二的森巴舞與卡波耶拉。",
+                        source: "聯合國教科文組織 (UNESCO Intangible Cultural Heritage - Capoeira)"
+                    },
+                    {
+                        type: "map",
+                        typeLabel: "地圖定位",
+                        category: "人文地理",
+                        nexus: "海港區位與多元人口 ➔ 世界級嘉年華文化之都",
+                        q: "每年二月舉行的「里約嘉年華」吸引全球數百萬遊客，展現出歐洲節慶傳統與非洲森巴律動的完美結合。請在地圖上點擊「里約熱內盧」所在的東南沿海位置！",
+                        pins: [
+                            { id: "A", x: 115, y: 125, label: "亞馬遜內陸雨林" },
+                            { id: "B", x: 240, y: 210, label: "巴西高原首都" },
+                            { id: "C", x: 290, y: 268, label: "東南沿海嘉年華名城" },
+                            { id: "D", x: 205, y: 345, label: "最南端內陸邊境" }
+                        ],
+                        answerPin: "C",
+                        explanation: "標記 C 為里約熱內盧。作為歷史上的重要港口與首都，這裡匯聚了歐洲移民、非洲後裔與各地人口，成為巴西多元文化最耀眼的舞台。",
+                        source: "聯合國教科文組織 (UNESCO - Rio de Janeiro Cultural Landscape)"
+                    },
+                    {
+                        type: "matching",
+                        typeLabel: "配對題",
+                        category: "人文地理",
+                        nexus: "民族大熔爐 ➔ 三大文明源流的文化貢獻",
+                        q: "巴西被譽為「世界民族大熔爐」，請將三大族群源流與其對巴西地理文化的貢獻進行正確配對：",
+                        pairs: [
+                            { left: "印第安原住民", right: "世代居住於雨林，掌握豐富的藥用植物與生態保育智慧" },
+                            { left: "非洲裔族群", right: "貢獻了森巴音樂、戰舞節奏與黑豆飯等熱情文化精髓" },
+                            { left: "歐洲移民後裔", right: "帶來葡萄牙語、天主教建築與現代城市規劃技術" }
+                        ],
+                        explanation: "巴西的人口構成以白種人與混血種人（Pardo）為主，加上非洲裔與原住民，三大文明共同塑造了包容多元的巴西現代社會。",
+                        source: "巴西地理與統計局 (IBGE - Ethnic Composition)"
+                    },
+                    {
+                        type: "scenario",
+                        typeLabel: "情境任務",
+                        category: "人文地理",
+                        nexus: "原住民文化保護 ➔ 守護亞馬遜雨林的天然屏障",
+                        scenario: "【永續文化與生態大使任務】聯合國研究指出，亞馬遜雨林中由「印第安原住民」世代管理的原住民保護區（Indigenous Territories），其森林砍伐率遠低於周邊地區，是阻擋非法伐木與採礦最堅固的「綠色防線」。",
+                        q: "為了同時保護「原住民獨特文化」與「亞馬遜雨林生態」，政府與國際社會最應該採取哪一項行動？",
+                        options: [
+                            "立法保障原住民的傳統土地權與文化傳承，打擊非法侵入採金，並支持原住民發展可持續手工藝與生態知識教育",
+                            "強迫原住民離開雨林搬進大城市，把保護區賣給跨國採礦公司",
+                            "禁止原住民使用自己的語言與傳統草藥知識",
+                            "在原住民部落中心興建大型煉油廠與重工業區"
+                        ],
+                        answer: 0,
+                        explanation: "文化多樣性與生物多樣性相輔相成。印第安原住民視森林為生命之源，尊重並保障原住民的土地權利，已被科學證實是保護熱帶雨林碳匯最有效、最經濟的途徑之一。",
+                        source: "聯合國糧食及農業組織 (FAO - Forest Governance by Indigenous Peoples) & INPE"
+                    }
+                ]
+            }
+        ];
+
+        /**
+         * 遊戲全域狀態管理
+         */
+        let gameState = {
+            playerName: "初三探險家",
+            hearts: 3,                  // 初始擁有3顆生命值
+            maxHearts: 3,
+            score: 0,                   // 每答對一題100分（滿分2500）
+            totalAnswered: 0,           // 累計作答題數
+            totalCorrect: 0,            // 累計答對題數
+            unlockedLevels: [true, false, false, false, false],
+            completedLevels: [false, false, false, false, false], // 完成關卡獲得拼圖
+            levelBestScores: [0, 0, 0, 0, 0],
+            shuffledQuestionsByLevel: [], // 儲存洗牌後的每關題目
+            currentLevelIndex: 0,
+            currentQuestionIndex: 0,
+            currentLevelCorrectCount: 0,
+            soundEnabled: true,
+            isAnswered: false,
+            isGameOver: false,
+            matchingState: {
+                selectedLeft: null,
+                connections: {},
+                shuffledRightItems: []
+            }
+        };
+
+        /**
+         * 陣列隨機洗牌工具函數（Fisher-Yates Shuffle）
+         */
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        /**
+         * 初始化或重新洗牌全 5 關題庫
+         */
+        function prepareShuffledQuestions() {
+            gameState.shuffledQuestionsByLevel = GAME_DATA.map(level => {
+                const shuffledQs = shuffleArray(level.questions).map(q => {
+                    const qCopy = JSON.parse(JSON.stringify(q));
+                    if (qCopy.options && typeof qCopy.answer === 'number') {
+                        const correctText = qCopy.options[qCopy.answer];
+                        qCopy.options = shuffleArray(qCopy.options);
+                        qCopy.answer = qCopy.options.indexOf(correctText);
+                    }
+                    return qCopy;
+                });
+                return shuffledQs;
+            });
+        }
+
+        /**
+         * Web Audio API 音效合成器
+         */
+        const AudioEngine = {
+            ctx: null,
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) this.ctx = new AudioContext();
+                }
+            },
+            playTone(freq, type, duration, delay = 0, gainVal = 0.15) {
+                if (!gameState.soundEnabled) return;
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+                    if (this.ctx.state === 'suspended') this.ctx.resume();
+
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+
+                    gain.gain.setValueAtTime(gainVal, this.ctx.currentTime + delay);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc.start(this.ctx.currentTime + delay);
+                    osc.stop(this.ctx.currentTime + delay + duration);
+                } catch (e) {}
+            },
+            click() { this.playTone(540, 'sine', 0.08, 0, 0.1); },
+            correct() {
+                this.playTone(523.25, 'triangle', 0.14, 0, 0.18);
+                this.playTone(659.25, 'triangle', 0.14, 0.09, 0.18);
+                this.playTone(783.99, 'triangle', 0.25, 0.18, 0.22);
+            },
+            wrong() {
+                this.playTone(280, 'sawtooth', 0.18, 0, 0.14);
+                this.playTone(210, 'sawtooth', 0.28, 0.14, 0.14);
+            },
+            treasure() {
+                [523.25, 659.25, 783.99, 1046.50].forEach((n, idx) => {
+                    this.playTone(n, 'triangle', 0.26, idx * 0.11, 0.2);
+                });
+            },
+            gameOver() {
+                [392.00, 349.23, 329.63, 261.63].forEach((n, idx) => {
+                    this.playTone(n, 'sawtooth', 0.28, idx * 0.18, 0.12);
+                });
+            }
+        };
+
+        function toggleSound() {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            if (gameState.soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high text-xs sm:text-sm';
+                AudioEngine.click();
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-slate-400 text-xs sm:text-sm';
+            }
+        }
+
+        /**
+         * 更新頂部狀態列（生命值愛心、分數、拼圖數）
+         */
+        function updateHUD() {
+            const heartsEl = document.getElementById('hud-hearts');
+            let heartsHtml = '';
+            for (let i = 0; i < gameState.maxHearts; i++) {
+                if (i < gameState.hearts) {
+                    heartsHtml += `<i class="fa-solid fa-heart text-rose-500 transition-transform scale-100"></i>`;
+                } else {
+                    heartsHtml += `<i class="fa-regular fa-heart text-rose-900/70 scale-90"></i>`;
+                }
+            }
+            heartsEl.innerHTML = heartsHtml;
+            document.getElementById('header-score').textContent = gameState.score;
+
+            const collectedCount = gameState.completedLevels.filter(Boolean).length;
+            document.getElementById('hud-puzzle-count').textContent = `${collectedCount}/5`;
+        }
+
+        /**
+         * 觸發飄浮 +100 分動畫特效
+         */
+        function spawnScorePopup() {
+            const scoreBox = document.getElementById('hud-score-box');
+            const rect = scoreBox.getBoundingClientRect();
+            const popup = document.createElement('div');
+            popup.className = 'score-popup font-black text-[#FEDD00] text-lg sm:text-xl drop-shadow-md';
+            popup.style.left = `${rect.left + 10}px`;
+            popup.style.top = `${rect.bottom + 5}px`;
+            popup.textContent = '+100 分！';
+            document.body.appendChild(popup);
+            setTimeout(() => popup.remove(), 1000);
+        }
+
+        /**
+         * 切換主畫面
+         */
+        function showScreen(screenId) {
+            const screens = [
+                'screen-start', 'screen-map', 'screen-quiz',
+                'screen-level-complete', 'screen-mystery-treasure', 'screen-summary'
+            ];
+            screens.forEach(id => {
+                const el = document.getElementById(id);
+                if (id === screenId) el.classList.remove('hidden');
+                else el.classList.add('hidden');
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /**
+         * 開始新遊戲（洗牌題庫並進入地圖）
+         */
+        function startGame() {
+            AudioEngine.click();
+            const inputName = document.getElementById('player-name-input').value.trim();
+            if (inputName) gameState.playerName = inputName;
+
+            gameState.hearts = 3;
+            gameState.score = 0;
+            gameState.totalAnswered = 0;
+            gameState.totalCorrect = 0;
+            gameState.unlockedLevels = [true, false, false, false, false];
+            gameState.completedLevels = [false, false, false, false, false];
+            gameState.levelBestScores = [0, 0, 0, 0, 0];
+            gameState.isGameOver = false;
+            prepareShuffledQuestions();
+
+            document.getElementById('display-player-name').textContent = gameState.playerName;
+            updateHUD();
+            renderMap();
+            showScreen('screen-map');
+        }
+
+        /**
+         * 渲染探險地圖與 5 塊寶藏拼圖收集盤
+         */
+        function renderMap() {
+            updateHUD();
+
+            const puzzleSlotsEl = document.getElementById('map-puzzle-slots');
+            puzzleSlotsEl.innerHTML = '';
+            GAME_DATA.forEach((lvl, idx) => {
+                const hasPiece = gameState.completedLevels[idx];
+                const slot = document.createElement('div');
+                slot.className = `w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center text-xs sm:text-sm font-black transition-all ${
+                    hasPiece
+                        ? 'bg-[#FEDD00] text-[#002776] shadow-md scale-105'
+                        : 'bg-sky-950 text-sky-400 border border-sky-700'
+                }`;
+                slot.innerHTML = hasPiece
+                    ? `<i class="fa-solid ${lvl.puzzle.icon}"></i>`
+                    : `<span>${idx + 1}</span>`;
+                puzzleSlotsEl.appendChild(slot);
+            });
+
+            const gridEl = document.getElementById('levels-grid');
+            gridEl.innerHTML = '';
+
+            GAME_DATA.forEach((lvl, idx) => {
+                const isUnlocked = gameState.unlockedLevels[idx];
+                const isCompleted = gameState.completedLevels[idx];
+                const bestScore = gameState.levelBestScores[idx];
+
+                const card = document.createElement('div');
+                card.className = `rounded-2xl p-5 border-2 transition-all flex flex-col justify-between relative overflow-hidden ${
+                    isUnlocked
+                        ? 'bg-white border-[#009B3A]/40 hover:border-[#FEDD00] shadow-md hover:shadow-xl cursor-pointer'
+                        : 'bg-slate-100/85 border-slate-200 opacity-75 cursor-not-allowed'
+                }`;
+
+                if (isUnlocked) {
+                    card.onclick = () => startLevel(idx);
+                }
+
+                let statusHtml = '';
+                if (isCompleted) {
+                    statusHtml = `<span class="bg-[#FEDD00] text-[#002776] text-xs font-black px-2.5 py-1 rounded-full"><i class="fa-solid fa-puzzle-piece mr-1"></i>已獲拼圖 (${bestScore}/5)</span>`;
+                } else if (isUnlocked) {
+                    statusHtml = `<span class="bg-emerald-100 text-[#006B27] text-xs font-black px-2.5 py-1 rounded-full animate-pulse"><i class="fa-solid fa-play mr-1"></i>可挑戰</span>`;
+                } else {
+                    statusHtml = `<span class="bg-slate-200 text-slate-500 text-xs font-bold px-2.5 py-1 rounded-full"><i class="fa-solid fa-lock mr-1"></i>未解鎖</span>`;
+                }
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${isUnlocked ? lvl.color : 'from-slate-400 to-slate-500'} text-white flex items-center justify-center text-xl shadow">
+                                <i class="fa-solid ${lvl.icon}"></i>
+                            </div>
+                            ${statusHtml}
+                        </div>
+                        <div class="text-xs font-bold text-slate-400 mb-0.5">第 ${idx + 1} 關（隨機 5 題）</div>
+                        <h3 class="text-lg font-black text-[#002776] mb-1">${lvl.title}</h3>
+                        <p class="text-xs text-slate-500 mb-4">${lvl.subtitle}</p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
+                        <span class="${isCompleted ? 'text-amber-600' : 'text-slate-400'}">
+                            <i class="fa-solid fa-puzzle-piece mr-1"></i>${lvl.puzzle.shortName}
+                        </span>
+                        <span class="${isUnlocked ? 'text-[#009B3A]' : 'text-slate-400'}">
+                            ${isUnlocked ? '開始探險 →' : '需先完成前一關'}
+                        </span>
+                    </div>
+                `;
+                gridEl.appendChild(card);
+            });
+
+            const allCollected = gameState.completedLevels.every(Boolean);
+            const banner = document.getElementById('unlock-treasure-banner');
+            if (allCollected) banner.classList.remove('hidden');
+            else banner.classList.add('hidden');
+        }
+
+        /**
+         * 進入指定關卡
+         */
+        function startLevel(levelIdx) {
+            if (gameState.hearts <= 0) return;
+            AudioEngine.click();
+            gameState.currentLevelIndex = levelIdx;
+            gameState.currentQuestionIndex = 0;
+            gameState.currentLevelCorrectCount = 0;
+            renderQuestion();
+            showScreen('screen-quiz');
+        }
+
+        /**
+         * 渲染當前題目（支援 5 種互動題型、動態關卡橫幅插畫與人地因果鏈顯示）
+         */
+        function renderQuestion() {
+            gameState.isAnswered = false;
+            const level = GAME_DATA[gameState.currentLevelIndex];
+            const qObj = gameState.shuffledQuestionsByLevel[gameState.currentLevelIndex][gameState.currentQuestionIndex];
+            const qNum = gameState.currentQuestionIndex + 1;
+
+            // 更新頂部關卡動態主題橫幅與專屬 SVG 插畫
+            document.getElementById('quiz-level-badge').textContent = `關卡 ${level.id + 1}：${level.title}`;
+            document.getElementById('quiz-level-theme-sub').textContent = level.themeSub;
+            document.getElementById('quiz-banner-artwork').innerHTML = LEVEL_BANNER_SVGS[level.id] || '';
+
+            document.getElementById('quiz-progress-text').textContent = `第 ${qNum} / 5 題`;
+            document.getElementById('quiz-progress-bar').style.width = `${(qNum / 5) * 100}%`;
+
+            // 更新自然/人文地理標籤
+            const catTag = document.getElementById('question-category-tag');
+            if (qObj.category === "自然地理") {
+                catTag.className = "text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-[#006B27]";
+                catTag.innerHTML = `<i class="fa-solid fa-mountain-sun mr-1"></i>自然地理`;
+            } else {
+                catTag.className = "text-xs font-bold px-2.5 py-1 rounded-lg bg-sky-100 text-[#002776]";
+                catTag.innerHTML = `<i class="fa-solid fa-users mr-1"></i>人文地理`;
+            }
+
+            // 更新題型標籤
+            const typeTag = document.getElementById('question-type-tag');
+            const typeIcons = {
+                choice: "fa-list-check",
+                visual: "fa-image",
+                map: "fa-map-location-dot",
+                matching: "fa-link",
+                scenario: "fa-leaf"
+            };
+            typeTag.innerHTML = `<i class="fa-solid ${typeIcons[qObj.type] || 'fa-circle-question'} mr-1"></i>${qObj.typeLabel}`;
+
+            // 更新人地因果關係標籤
+            document.getElementById('question-nexus-tag').innerHTML = `<i class="fa-solid fa-diagram-project mr-1.5 text-[#009B3A]"></i>地理因果鏈：${qObj.nexus}`;
+
+            // 更新題目主文字
+            document.getElementById('question-text').textContent = qObj.q;
+
+            // 隱藏所有題型專屬區塊與解析框
+            document.getElementById('scenario-mission-box').classList.add('hidden');
+            document.getElementById('visual-svg-container').classList.add('hidden');
+            document.getElementById('options-container').classList.add('hidden');
+            document.getElementById('map-pinpoint-container').classList.add('hidden');
+            document.getElementById('matching-container').classList.add('hidden');
+            document.getElementById('feedback-box').classList.add('hidden');
+
+            if (qObj.type === 'choice') {
+                renderStandardOptions(qObj);
+            } else if (qObj.type === 'visual') {
+                document.getElementById('visual-svg-container').classList.remove('hidden');
+                document.getElementById('visual-svg-art').innerHTML = SVG_ARTWORKS[qObj.svgKey] || '';
+                renderStandardOptions(qObj);
+            } else if (qObj.type === 'scenario') {
+                document.getElementById('scenario-mission-box').classList.remove('hidden');
+                document.getElementById('scenario-mission-text').textContent = qObj.scenario;
+                renderStandardOptions(qObj);
+            } else if (qObj.type === 'map') {
+                renderMapPinpointQuestion(qObj);
+            } else if (qObj.type === 'matching') {
+                renderMatchingQuestion(qObj);
+            }
+        }
+
+        /**
+         * 渲染標準四選一選項
+         */
+        function renderStandardOptions(qObj) {
+            const container = document.getElementById('options-container');
+            container.classList.remove('hidden');
+            container.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            qObj.options.forEach((optText, optIdx) => {
+                const btn = document.createElement('button');
+                btn.className = "btn-option w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-[#009B3A] flex items-center space-x-3 cursor-pointer";
+                btn.onclick = () => handleStandardOptionClick(optIdx);
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-xl bg-slate-100 text-[#002776] font-black flex items-center justify-center shrink-0 text-sm option-letter">${letters[optIdx]}</span>
+                    <span class="font-bold text-slate-700 text-sm sm:text-base leading-snug">${optText}</span>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        function handleStandardOptionClick(selectedIdx) {
+            if (gameState.isAnswered) return;
+            const qObj = gameState.shuffledQuestionsByLevel[gameState.currentLevelIndex][gameState.currentQuestionIndex];
+            const isCorrect = (selectedIdx === qObj.answer);
+
+            const allBtns = document.getElementById('options-container').querySelectorAll('button');
+            allBtns.forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove('hover:border-[#009B3A]', 'cursor-pointer');
+                const letterSpan = btn.querySelector('.option-letter');
+
+                if (idx === qObj.answer) {
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.add('border-[#009B3A]', 'bg-emerald-50');
+                    letterSpan.className = "w-8 h-8 rounded-xl bg-[#009B3A] text-white font-black flex items-center justify-center shrink-0 text-sm";
+                    letterSpan.innerHTML = `<i class="fa-solid fa-check"></i>`;
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.add('border-rose-500', 'bg-rose-50');
+                    letterSpan.className = "w-8 h-8 rounded-xl bg-rose-500 text-white font-black flex items-center justify-center shrink-0 text-sm";
+                    letterSpan.innerHTML = `<i class="fa-solid fa-xmark"></i>`;
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            finalizeAnswer(isCorrect, qObj.options[qObj.answer], qObj.explanation, qObj.source);
+        }
+
+        /**
+         * 渲染互動地圖定位題
+         */
+        function renderMapPinpointQuestion(qObj) {
+            document.getElementById('map-pinpoint-container').classList.remove('hidden');
+            const pinsLayer = document.getElementById('map-pins-layer');
+            const legendList = document.getElementById('map-legend-list');
+            pinsLayer.innerHTML = '';
+            legendList.innerHTML = '';
+
+            qObj.pins.forEach(pin => {
+                const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+                g.setAttribute("class", "cursor-pointer map-pin-group");
+                g.setAttribute("data-pin-id", pin.id);
+                g.onclick = () => handleMapPinClick(pin.id);
+
+                g.innerHTML = `
+                    <circle cx="${pin.x}" cy="${pin.y}" r="16" fill="#f43f5e" opacity="0.35" class="map-pin-ring" />
+                    <circle cx="${pin.x}" cy="${pin.y}" r="14" fill="#e11d48" stroke="#ffffff" stroke-width="2.5" class="pin-circle" />
+                    <text x="${pin.x}" y="${pin.y + 4.5}" fill="#ffffff" font-size="12" font-weight="900" text-anchor="middle">${pin.id}</text>
+                `;
+                pinsLayer.appendChild(g);
+
+                const legBtn = document.createElement('button');
+                legBtn.className = "map-legend-btn bg-white hover:bg-rose-50 border border-sky-200 rounded-xl p-2 text-left flex items-center space-x-2 transition cursor-pointer";
+                legBtn.setAttribute("data-pin-id", pin.id);
+                legBtn.onclick = () => handleMapPinClick(pin.id);
+                legBtn.innerHTML = `
+                    <span class="w-6 h-6 rounded-full bg-rose-600 text-white font-black flex items-center justify-center shrink-0 text-xs">${pin.id}</span>
+                    <span class="font-bold text-slate-700 text-[11px] leading-tight">${pin.label}</span>
+                `;
+                legendList.appendChild(legBtn);
+            });
+        }
+
+        function handleMapPinClick(selectedPinId) {
+            if (gameState.isAnswered) return;
+            const qObj = gameState.shuffledQuestionsByLevel[gameState.currentLevelIndex][gameState.currentQuestionIndex];
+            const isCorrect = (selectedPinId === qObj.answerPin);
+            const correctPinObj = qObj.pins.find(p => p.id === qObj.answerPin);
+
+            document.querySelectorAll('.map-pin-group').forEach(g => {
+                const pid = g.getAttribute('data-pin-id');
+                const circle = g.querySelector('.pin-circle');
+                g.classList.remove('cursor-pointer');
+                if (pid === qObj.answerPin) {
+                    circle.setAttribute('fill', '#009B3A');
+                    circle.setAttribute('r', '17');
+                } else if (pid === selectedPinId && !isCorrect) {
+                    circle.setAttribute('fill', '#64748b');
+                } else {
+                    g.setAttribute('opacity', '0.45');
+                }
+            });
+
+            document.querySelectorAll('.map-legend-btn').forEach(btn => {
+                btn.disabled = true;
+                const pid = btn.getAttribute('data-pin-id');
+                if (pid === qObj.answerPin) {
+                    btn.classList.add('border-[#009B3A]', 'bg-emerald-50');
+                } else if (pid === selectedPinId && !isCorrect) {
+                    btn.classList.add('border-rose-500', 'bg-rose-50');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            finalizeAnswer(isCorrect, `地點 ${correctPinObj.id}（${correctPinObj.label}）`, qObj.explanation, qObj.source);
+        }
+
+        /**
+         * 渲染互動連線配對題
+         */
+        function renderMatchingQuestion(qObj) {
+            document.getElementById('matching-container').classList.remove('hidden');
+            gameState.matchingState = {
+                selectedLeft: null,
+                connections: {},
+                shuffledRightItems: shuffleArray(qObj.pairs.map((p, idx) => ({ origIdx: idx, text: p.right })))
+            };
+            renderMatchingColumns(qObj);
+        }
+
+        function resetCurrentMatching() {
+            if (gameState.isAnswered) return;
+            AudioEngine.click();
+            const qObj = gameState.shuffledQuestionsByLevel[gameState.currentLevelIndex][gameState.currentQuestionIndex];
+            gameState.matchingState.selectedLeft = null;
+            gameState.matchingState.connections = {};
+            renderMatchingColumns(qObj);
+        }
+
+        function renderMatchingColumns(qObj) {
+            const leftCol = document.getElementById('matching-left-col');
+            const rightCol = document.getElementById('matching-right-col');
+            leftCol.innerHTML = '';
+            rightCol.innerHTML = '';
+
+            const pairColors = [
+                'border-[#009B3A] bg-emerald-50 text-[#006B27]',
+                'border-amber-500 bg-amber-50 text-amber-900',
+                'border-[#002776] bg-sky-50 text-[#002776]'
+            ];
+            const pairBadges = ['①', '②', '③'];
+
+            qObj.pairs.forEach((pair, lIdx) => {
+                const isSelected = (gameState.matchingState.selectedLeft === lIdx);
+                const isConnected = (gameState.matchingState.connections[lIdx] !== undefined);
+                const btn = document.createElement('button');
+                btn.className = `w-full p-3 rounded-xl border-2 text-left text-xs sm:text-sm font-black transition flex items-center justify-between cursor-pointer ${
+                    isSelected
+                        ? 'border-[#002776] bg-indigo-100 ring-2 ring-[#002776]'
+                        : isConnected
+                            ? pairColors[lIdx]
+                            : 'border-slate-200 bg-white hover:border-[#009B3A]'
+                }`;
+                btn.onclick = () => {
+                    if (gameState.isAnswered) return;
+                    AudioEngine.click();
+                    gameState.matchingState.selectedLeft = lIdx;
+                    renderMatchingColumns(qObj);
+                };
+                btn.innerHTML = `
+                    <span>${pair.left}</span>
+                    <span class="text-xs font-black px-1.5 py-0.5 rounded bg-white/80">${isConnected ? pairBadges[lIdx] : '選擇'}</span>
+                `;
+                leftCol.appendChild(btn);
+            });
+
+            gameState.matchingState.shuffledRightItems.forEach((rItem, rDisplayIdx) => {
+                let matchedLeftIdx = null;
+                for (const [lKey, rVal] of Object.entries(gameState.matchingState.connections)) {
+                    if (Number(rVal) === rDisplayIdx) matchedLeftIdx = Number(lKey);
+                }
+
+                const btn = document.createElement('button');
+                btn.className = `w-full p-3 rounded-xl border-2 text-left text-xs sm:text-sm font-bold transition flex items-center justify-between cursor-pointer ${
+                    matchedLeftIdx !== null
+                        ? pairColors[matchedLeftIdx]
+                        : 'border-slate-200 bg-white hover:border-[#009B3A]'
+                }`;
+                btn.onclick = () => {
+                    if (gameState.isAnswered) return;
+                    if (gameState.matchingState.selectedLeft === null) return;
+                    AudioEngine.click();
+                    const activeLeft = gameState.matchingState.selectedLeft;
+                    for (const [lKey, rVal] of Object.entries(gameState.matchingState.connections)) {
+                        if (Number(rVal) === rDisplayIdx) delete gameState.matchingState.connections[lKey];
+                    }
+                    gameState.matchingState.connections[activeLeft] = rDisplayIdx;
+                    gameState.matchingState.selectedLeft = null;
+                    renderMatchingColumns(qObj);
+                };
+                btn.innerHTML = `
+                    <span class="leading-snug">${rItem.text}</span>
+                    ${matchedLeftIdx !== null ? `<span class="text-xs font-black ml-1 shrink-0">${pairBadges[matchedLeftIdx]}</span>` : ''}
+                `;
+                rightCol.appendChild(btn);
+            });
+
+            const connCount = Object.keys(gameState.matchingState.connections).length;
+            document.getElementById('matching-count-status').textContent = `${connCount}/3`;
+            const submitBtn = document.getElementById('submit-matching-btn');
+            submitBtn.disabled = (connCount < 3);
+        }
+
+        function submitMatchingAnswer() {
+            if (gameState.isAnswered) return;
+            const qObj = gameState.shuffledQuestionsByLevel[gameState.currentLevelIndex][gameState.currentQuestionIndex];
+            const conns = gameState.matchingState.connections;
+            if (Object.keys(conns).length < 3) return;
+
+            let allMatchCorrect = true;
+            for (let lIdx = 0; lIdx < 3; lIdx++) {
+                const chosenRightDisplayIdx = conns[lIdx];
+                const chosenRightOrigIdx = gameState.matchingState.shuffledRightItems[chosenRightDisplayIdx].origIdx;
+                if (chosenRightOrigIdx !== lIdx) {
+                    allMatchCorrect = false;
+                    break;
+                }
+            }
+
+            document.getElementById('submit-matching-btn').disabled = true;
+            document.getElementById('reset-matching-btn').disabled = true;
+
+            const correctSummary = qObj.pairs.map(p => `【${p.left} → ${p.right}】`).join('；');
+            finalizeAnswer(allMatchCorrect, correctSummary, qObj.explanation, qObj.source);
+        }
+
+        /**
+         * 統一結算單題答題結果（加 100 分 / 扣 1 顆愛心 / 顯示詳細地理知識解說與資料來源）
+         */
+        function finalizeAnswer(isCorrect, correctAnswerText, explanationText, sourceText) {
+            gameState.isAnswered = true;
+            gameState.totalAnswered++;
+
+            const feedbackBox = document.getElementById('feedback-box');
+            const feedbackIcon = document.getElementById('feedback-icon');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackCorrectAns = document.getElementById('feedback-correct-answer');
+            const feedbackExp = document.getElementById('feedback-explanation');
+            const feedbackSrc = document.getElementById('feedback-source');
+            const nextBtn = document.getElementById('next-question-btn');
+
+            feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-[#009B3A]', 'bg-rose-50', 'border-rose-300');
+            feedbackCorrectAns.textContent = `正確答案：${correctAnswerText}`;
+            feedbackExp.innerHTML = `<strong>【地理因果與深度解析】</strong>${explanationText}`;
+            feedbackSrc.innerHTML = `<i class="fa-solid fa-book-bookmark mr-1.5 text-[#002776]"></i><span>權威資料來源：${sourceText || '巴西地理與統計局 (IBGE)'}</span>`;
+
+            if (isCorrect) {
+                AudioEngine.correct();
+                gameState.totalCorrect++;
+                gameState.currentLevelCorrectCount++;
+                gameState.score += 100;
+                updateHUD();
+                spawnScorePopup();
+
+                feedbackBox.classList.add('bg-emerald-50', 'border-[#009B3A]');
+                feedbackIcon.className = "w-9 h-9 rounded-full bg-[#009B3A] flex items-center justify-center text-white shrink-0 mt-0.5 shadow";
+                feedbackIcon.innerHTML = `<i class="fa-solid fa-check"></i>`;
+                feedbackTitle.className = "font-black text-base sm:text-lg mb-1 text-[#006B27]";
+                feedbackTitle.textContent = "回答正確！獲得 +100 分！";
+            } else {
+                AudioEngine.wrong();
+                gameState.hearts = Math.max(0, gameState.hearts - 1);
+                updateHUD();
+
+                const heartsBox = document.getElementById('hud-hearts-box');
+                heartsBox.classList.remove('animate-shake');
+                void heartsBox.offsetWidth;
+                heartsBox.classList.add('animate-shake');
+
+                feedbackBox.classList.add('bg-rose-50', 'border-rose-300');
+                feedbackIcon.className = "w-9 h-9 rounded-full bg-rose-500 flex items-center justify-center text-white shrink-0 mt-0.5 shadow";
+                feedbackIcon.innerHTML = `<i class="fa-solid fa-heart-crack"></i>`;
+                feedbackTitle.className = "font-black text-base sm:text-lg mb-1 text-rose-800";
+                feedbackTitle.textContent = `回答錯誤！扣除 1 顆生命值（剩餘 ${gameState.hearts} 顆 ❤️）`;
+            }
+
+            if (gameState.hearts <= 0) {
+                gameState.isGameOver = true;
+                nextBtn.className = "bg-rose-600 hover:bg-rose-500 text-white font-black px-6 py-2.5 rounded-xl text-sm sm:text-base flex items-center space-x-2 cursor-pointer shadow";
+                nextBtn.innerHTML = `<span>生命值已耗盡・查看結算報告</span><i class="fa-solid fa-flag-checkered"></i>`;
+            } else if (gameState.currentQuestionIndex < 4) {
+                nextBtn.className = "btn-brazil-green font-black px-6 py-2.5 rounded-xl text-sm sm:text-base flex items-center space-x-2 cursor-pointer";
+                nextBtn.innerHTML = `<span>下一題</span><i class="fa-solid fa-arrow-right"></i>`;
+            } else {
+                nextBtn.className = "btn-brazil-yellow font-black px-6 py-2.5 rounded-xl text-sm sm:text-base flex items-center space-x-2 cursor-pointer";
+                nextBtn.innerHTML = `<span>領取本關寶藏拼圖</span><i class="fa-solid fa-puzzle-piece"></i>`;
+            }
+        }
+
+        function nextQuestion() {
+            AudioEngine.click();
+            if (gameState.hearts <= 0) {
+                AudioEngine.gameOver();
+                showSummaryScreen(false);
+                return;
+            }
+
+            if (gameState.currentQuestionIndex < 4) {
+                gameState.currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                finishLevel();
+            }
+        }
+
+        function finishLevel() {
+            AudioEngine.treasure();
+            const idx = gameState.currentLevelIndex;
+            const level = GAME_DATA[idx];
+
+            gameState.completedLevels[idx] = true;
+            if (gameState.currentLevelCorrectCount > gameState.levelBestScores[idx]) {
+                gameState.levelBestScores[idx] = gameState.currentLevelCorrectCount;
+            }
+            if (idx + 1 < GAME_DATA.length) {
+                gameState.unlockedLevels[idx + 1] = true;
+            }
+
+            updateHUD();
+
+            document.getElementById('complete-level-title').textContent = `成功探索：${level.title}`;
+            document.getElementById('complete-level-stats').innerHTML = `本關答對 <span class="font-black text-[#009B3A] text-lg">${gameState.currentLevelCorrectCount}</span> / 5 題！`;
+            document.getElementById('reward-piece-num').textContent = idx + 1;
+            document.getElementById('reward-puzzle-svg').innerHTML = `
+                <i class="fa-solid ${level.puzzle.icon} text-4xl text-[#FEDD00]"></i>
+            `;
+            document.getElementById('reward-treasure-name').textContent = level.puzzle.name;
+            document.getElementById('reward-treasure-desc').textContent = level.puzzle.desc;
+
+            showScreen('screen-level-complete');
+        }
+
+        function backToMap() {
+            AudioEngine.click();
+            renderMap();
+            showScreen('screen-map');
+        }
+
+        function openMysteryTreasureUnlock() {
+            AudioEngine.treasure();
+            showScreen('screen-mystery-treasure');
+        }
+
+        function showSummaryScreen(isVictory) {
+            document.getElementById('summary-player-name').textContent = gameState.playerName;
+            document.getElementById('summary-score').textContent = gameState.score;
+
+            const accuracy = gameState.totalAnswered > 0
+                ? Math.round((gameState.totalCorrect / gameState.totalAnswered) * 100)
+                : 0;
+            document.getElementById('summary-accuracy').textContent = `${accuracy}%`;
+            document.getElementById('summary-correct-detail').textContent = `答對 ${gameState.totalCorrect} / ${gameState.totalAnswered} 題`;
+
+            const puzzleCount = gameState.completedLevels.filter(Boolean).length;
+            document.getElementById('summary-hearts-puzzles').textContent = `${gameState.hearts}❤️ / ${puzzleCount}🧩`;
+
+            let rank = "勇敢冒險新手";
+            let comment = "每一次探索都是學習的開始！建議點擊下方「複習知識庫與參考資料來源」，深入理解巴西氣候、地形、農業、人口與生態保護的因果關係後再來挑戰！";
+            if (isVictory && gameState.score >= 2300) {
+                rank = "傳奇地理大宗師";
+                comment = "太神啦！你不僅集齊五塊拼圖解鎖了神秘寶藏，更展現出近乎滿分的地理素養，完全掌握了巴西自然與人文地理的因果邏輯！";
+            } else if (isVictory && gameState.score >= 1800) {
+                rank = "資深亞馬遜探險家";
+                comment = "表現非常出色！你成功穿越雨林與高原找回所有寶藏，對巴西的資源利用、城市化與雨林保育瞭若指掌！";
+            } else if (puzzleCount >= 3 || gameState.score >= 1200) {
+                rank = "南美地理考察員";
+                comment = "你已經掌握了大部分巴西地理知識，距離解鎖全部五塊神秘寶藏只差最後幾步，快按下重新開始再試一次吧！";
+            } else if (gameState.score >= 500) {
+                rank = "見習地理學徒";
+                comment = "不錯的起步！記住每答錯一題會扣除一顆生命值，作答時多留意「地理因果鏈」提示喔！";
+            }
+
+            document.getElementById('summary-rank').textContent = rank;
+            document.getElementById('summary-comment-box').innerHTML = `<strong>【探險導師總評】</strong>${comment}`;
+
+            const badgeIcon = document.getElementById('summary-badge-icon');
+            const statusTag = document.getElementById('summary-status-tag');
+            const titleEl = document.getElementById('summary-title');
+
+            if (isVictory) {
+                badgeIcon.className = "w-24 h-24 mx-auto rounded-full bg-gradient-to-tr from-[#FEDD00] to-amber-300 flex items-center justify-center text-5xl text-[#002776] border-4 border-[#009B3A] shadow-xl mb-4 animate-float";
+                badgeIcon.innerHTML = `<i class="fa-solid fa-crown"></i>`;
+                statusTag.className = "inline-block bg-emerald-100 text-[#006B27] font-black text-xs px-3 py-1 rounded-full mb-2";
+                statusTag.textContent = "神秘寶藏已解鎖・探險大成功";
+                titleEl.textContent = "恭喜完成《巴西大冒險》！";
+            } else {
+                badgeIcon.className = "w-24 h-24 mx-auto rounded-full bg-gradient-to-tr from-rose-600 to-slate-800 flex items-center justify-center text-5xl text-white shadow-xl mb-4";
+                badgeIcon.innerHTML = `<i class="fa-solid fa-heart-crack"></i>`;
+                statusTag.className = "inline-block bg-rose-100 text-rose-800 font-black text-xs px-3 py-1 rounded-full mb-2";
+                statusTag.textContent = "生命值已耗盡・探險暫告段落";
+                titleEl.textContent = "探險挑戰失敗，再接再厲！";
+            }
+
+            showScreen('screen-summary');
+        }
+
+        function openPuzzleModal() {
+            AudioEngine.click();
+            const boardGrid = document.getElementById('puzzle-board-grid');
+            const detailList = document.getElementById('puzzle-detail-list');
+            boardGrid.innerHTML = '';
+            detailList.innerHTML = '';
+
+            GAME_DATA.forEach((lvl, idx) => {
+                const unlocked = gameState.completedLevels[idx];
+                boardGrid.innerHTML += `
+                    <div class="aspect-square rounded-xl flex flex-col items-center justify-center p-1 border-2 ${
+                        unlocked
+                            ? 'bg-[#FEDD00] border-white text-[#002776] puzzle-piece-active'
+                            : 'bg-sky-950 border-sky-800 text-sky-500'
+                    }">
+                        <i class="fa-solid ${unlocked ? lvl.puzzle.icon : 'fa-question'} text-lg sm:text-xl mb-0.5"></i>
+                        <span class="text-[10px] font-black">#${idx + 1}</span>
+                    </div>
+                `;
+
+                detailList.innerHTML += `
+                    <div class="p-2.5 rounded-xl border ${unlocked ? 'bg-amber-50 border-[#FEDD00]' : 'bg-slate-50 border-slate-200 opacity-70'} flex items-center justify-between">
+                        <div>
+                            <div class="font-black text-[#002776]">${lvl.puzzle.name}</div>
+                            <div class="text-[11px] text-slate-500">來源：第 ${idx + 1} 關《${lvl.title}》</div>
+                        </div>
+                        <span class="font-black px-2 py-0.5 rounded text-[11px] ${unlocked ? 'bg-emerald-100 text-[#006B27]' : 'bg-slate-200 text-slate-500'}">
+                            ${unlocked ? '已獲得' : '未解鎖'}
+                        </span>
+                    </div>
+                `;
+            });
+
+            document.getElementById('puzzle-modal').classList.remove('hidden');
+        }
+
+        function closePuzzleModal() {
+            AudioEngine.click();
+            document.getElementById('puzzle-modal').classList.add('hidden');
+        }
+
+        /**
+         * 地理知識庫與權威資料來源彈窗
+         */
+        function openKnowledgeModal(initialFilter = 'all') {
+            AudioEngine.click();
+            filterKnowledge(initialFilter);
+            document.getElementById('knowledge-modal').classList.remove('hidden');
+        }
+
+        function closeKnowledgeModal() {
+            AudioEngine.click();
+            document.getElementById('knowledge-modal').classList.add('hidden');
+        }
+
+        function filterKnowledge(filterVal) {
+            document.querySelectorAll('.kb-filter-btn').forEach(btn => {
+                if (String(btn.dataset.filter) === String(filterVal)) {
+                    btn.className = "kb-filter-btn bg-[#009B3A] text-white px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap shadow-sm cursor-pointer";
+                } else {
+                    btn.className = "kb-filter-btn bg-white text-slate-700 hover:bg-emerald-50 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap border border-slate-200 cursor-pointer";
+                }
+            });
+
+            const listContainer = document.getElementById('knowledge-list');
+            listContainer.innerHTML = '';
+
+            // 若選擇「權威資料來源與網址」分頁，展示專題報告參考文獻與人地因果架構總表
+            if (filterVal === 'sources') {
+                listContainer.innerHTML = `
+                    <div class="bg-gradient-to-r from-[#002776] to-[#006B27] text-white p-5 rounded-2xl border-2 border-[#FEDD00] mb-4">
+                        <h4 class="font-black text-base sm:text-lg text-[#FEDD00] mb-2">
+                            <i class="fa-solid fa-diagram-project mr-1.5"></i>巴西自然與人文地理核心因果網（專題報告框架）
+                        </h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                            <div class="bg-white/10 p-3 rounded-xl">
+                                <strong class="text-[#FEDD00] block mb-1">1. 緯度與地形 ➔ 氣候與水文</strong>
+                                赤道與南回歸線貫穿，北低（亞馬遜平原熱帶雨林）南高（巴西高原熱帶草原），信風深入造就世界水量第一的亞馬遜河與豐富水能。
+                            </div>
+                            <div class="bg-white/10 p-3 rounded-xl">
+                                <strong class="text-[#FEDD00] block mb-1">2. 氣候與土壤 ➔ 農業與生質能源</strong>
+                                高原東南部溫熱排水佳成「咖啡王國」；東北部濕熱盛產甘蔗並提煉生物乙醇；南部草原發展大牧場畜牧業。
+                            </div>
+                            <div class="bg-white/10 p-3 rounded-xl">
+                                <strong class="text-[#FEDD00] block mb-1">3. 自然與歷史 ➔ 人口分布與城市化</strong>
+                                90%人口集中氣候溫和、海運便利的東南沿海（聖保羅、里約），但過度城鎮化引發貧民窟問題，促成1960年遷都內陸巴西利亞。
+                            </div>
+                            <div class="bg-white/10 p-3 rounded-xl">
+                                <strong class="text-[#FEDD00] block mb-1">4. 資源開發 vs. 雨林保育永續發展</strong>
+                                平衡農牧出口與「地球之肺」保護，透過 INPE 衛星預警、生態廊道拯救美洲豹與河豚，並保障原住民土地權。
+                            </div>
+                        </div>
+                    </div>
+                    <h4 class="font-black text-base text-[#002776] mb-2"><i class="fa-solid fa-globe mr-1.5 text-[#009B3A]"></i>本專題遊戲地理資料核實來源與官方網址：</h4>
+                `;
+
+                REFERENCE_SOURCES.forEach((src, i) => {
+                    listContainer.innerHTML += `
+                        <div class="bg-slate-50 border border-slate-200 hover:border-[#009B3A] rounded-2xl p-4 transition flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <div class="font-black text-sm text-[#002776]">${i + 1}. ${src.org}</div>
+                                <div class="text-xs text-slate-600 mt-0.5">${src.topic}</div>
+                                <a href="${src.url}" target="_blank" rel="noopener noreferrer" class="text-xs text-[#009B3A] hover:underline font-bold break-all mt-1 inline-block">
+                                    ${src.url} <i class="fa-solid fa-arrow-up-right-from-square text-[10px] ml-0.5"></i>
+                                </a>
+                            </div>
+                            <a href="${src.url}" target="_blank" rel="noopener noreferrer" class="bg-[#002776] hover:bg-[#0A3891] text-[#FEDD00] text-xs font-bold px-3.5 py-2 rounded-xl whitespace-nowrap self-start sm:self-center">
+                                前往查閱
+                            </a>
+                        </div>
+                    `;
+                });
+                return;
+            }
+
+            GAME_DATA.forEach((lvl, lIdx) => {
+                if (filterVal !== 'all' && Number(filterVal) !== lIdx) return;
+
+                lvl.questions.forEach((qObj, qIdx) => {
+                    const globalNum = lIdx * 5 + qIdx + 1;
+                    let ansDisplay = '';
+                    if (qObj.options) {
+                        ansDisplay = qObj.options[qObj.answer];
+                    } else if (qObj.type === 'map') {
+                        const pin = qObj.pins.find(p => p.id === qObj.answerPin);
+                        ansDisplay = `地圖位置 ${pin.id}（${pin.label}）`;
+                    } else if (qObj.type === 'matching') {
+                        ansDisplay = qObj.pairs.map(p => `${p.left} → ${p.right}`).join(' ｜ ');
+                    }
+
+                    const item = document.createElement('div');
+                    item.className = "bg-slate-50 border border-slate-200 rounded-2xl p-4";
+                    item.innerHTML = `
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span class="text-xs font-black text-[#006B27] bg-emerald-100 px-2.5 py-0.5 rounded-md">
+                                第 ${globalNum} 題 ｜ ${lvl.title}
+                            </span>
+                            <div class="space-x-1">
+                                <span class="text-xs font-bold bg-indigo-100 text-[#002776] px-2 py-0.5 rounded">${qObj.nexus}</span>
+                                <span class="text-xs font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">${qObj.typeLabel}</span>
+                            </div>
+                        </div>
+                        <h4 class="font-bold text-slate-800 text-sm sm:text-base mb-2">${qObj.q}</h4>
+                        <div class="text-xs sm:text-sm font-bold text-[#006B27] bg-white border border-emerald-200 rounded-xl px-3 py-2 mb-2">
+                            <i class="fa-solid fa-circle-check mr-1"></i>正確答案：${ansDisplay}
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-1.5">
+                            <strong class="text-slate-700">詳細地理知識解說：</strong>${qObj.explanation}
+                        </p>
+                        <div class="text-[11px] text-slate-500">
+                            <i class="fa-solid fa-book-bookmark mr-1 text-[#002776]"></i>資料來源：${qObj.source}
+                        </div>
+                    `;
+                    listContainer.appendChild(item);
+                });
+            });
+        }
+
+        function goHomeConfirm() {
+            if (!document.getElementById('screen-start').classList.contains('hidden')) return;
+            if (gameState.hearts <= 0) {
+                resetGameConfirm();
+                return;
+            }
+            backToMap();
+        }
+
+        function restartGameImmediately() {
+            AudioEngine.click();
+            startGame();
+        }
+
+        function resetGameConfirm() {
+            AudioEngine.click();
+            document.getElementById('confirm-title').textContent = "確定要重新開始嗎？";
+            document.getElementById('confirm-desc').textContent = "生命值將恢復為 3 顆，分數與拼圖重置，且題目次序會重新隨機洗牌！";
+            document.getElementById('confirm-yes-btn').onclick = () => {
+                closeConfirmModal();
+                startGame();
+            };
+            document.getElementById('custom-confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('custom-confirm-modal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
